@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import LoadingSkeleton from './components/common/LoadingSkeleton';
@@ -22,6 +22,22 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  return null;
+}
+
+function AuthHashHandler() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) return;
+    const params = new URLSearchParams(hash.substring(1));
+    if ((params.has('error') || params.has('error_code')) && pathname !== '/login') {
+      navigate(`/login${hash}`, { replace: true });
+    }
+  }, [pathname, navigate]);
+
   return null;
 }
 
@@ -57,6 +73,7 @@ export default function App() {
   return (
     <div className="flex flex-col min-h-screen bg-surface">
       <ScrollToTop />
+      <AuthHashHandler />
       <Navbar />
       <main className="flex-grow">
         <Routes>

@@ -96,50 +96,36 @@ export default function EventDetail() {
     }
   };
 
-  // Generate .ics Calendar Download
+  // Redirect directly to Google Calendar with pre-filled event details
   const handleAddToCalendar = () => {
     if (!event) return;
     const start = new Date(event.date);
     if (Number.isNaN(start.getTime())) return;
     const parsedEnd = event.endDate ? new Date(event.endDate) : null;
     const end =
-      parsedEnd && !Number.isNaN(parsedEnd.getTime())
+      parsedEnd && !Number.isNaN(parsedEnd.getTime()) && parsedEnd > start
         ? parsedEnd
         : new Date(start.getTime() + 3 * 60 * 60 * 1000);
 
-    const escapeIcs = (str) =>
-      String(str || '')
-        .replace(/\\/g, '\\\\')
-        .replace(/\r/g, '')
-        .replace(/\n/g, '\\n')
-        .replace(/,/g, '\\,')
-        .replace(/;/g, '\\;');
+    const formatGoogleTime = (d) => d.toISOString().replace(/-|:|\.\d{3}/g, '');
+    const googleCalUrl = new URL('https://calendar.google.com/calendar/render');
+    googleCalUrl.searchParams.set('action', 'TEMPLATE');
+    googleCalUrl.searchParams.set('text', event.title);
+    googleCalUrl.searchParams.set('dates', `${formatGoogleTime(start)}/${formatGoogleTime(end)}`);
+    googleCalUrl.searchParams.set(
+      'details',
+      `${event.description || ''}\n\nEvent Page: ${window.location.href}`
+    );
+    googleCalUrl.searchParams.set(
+      'location',
+      [event.venue, event.address].filter(Boolean).join(', ')
+    );
 
-    const formatTime = (d) => d.toISOString().replace(/-|:|\.\d+/g, '');
-    const icsData = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Ooru Utsava//Hassan Events//EN',
-      'BEGIN:VEVENT',
-      `SUMMARY:${escapeIcs(event.title)}`,
-      `DESCRIPTION:${escapeIcs(event.description)}`,
-      `LOCATION:${escapeIcs([event.venue, event.address].filter(Boolean).join(', '))}`,
-      `DTSTART:${formatTime(start)}`,
-      `DTEND:${formatTime(end)}`,
-      'STATUS:CONFIRMED',
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-
-    const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
-    const objectUrl = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = objectUrl;
-    link.setAttribute('download', `${event.slug || 'event'}.ics`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(objectUrl);
+    const targetUrl = googleCalUrl.toString();
+    const popup = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      window.location.assign(targetUrl);
+    }
   };
 
   if (loading) {
@@ -271,12 +257,13 @@ export default function EventDetail() {
           </button>
 
           <button
+            type="button"
             onClick={handleAddToCalendar}
             className="px-3.5 py-2.5 rounded-pill border border-outline-variant/60 text-xs font-semibold text-on-surface hover:bg-surface-low transition flex items-center gap-1.5"
-            title="Add to Google / Apple Calendar"
+            title="Add to Google Calendar"
           >
             <CalendarPlus className="w-4 h-4 text-tertiary" />
-            <span className="hidden sm:inline">Add to Calendar</span>
+            <span className="hidden sm:inline">Add to Google Calendar</span>
           </button>
 
           <button
