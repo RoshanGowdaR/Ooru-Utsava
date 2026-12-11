@@ -29,11 +29,16 @@ export default function EventsListing() {
   const keyword = searchParams.get('keyword') || '';
   const selectedCategory = searchParams.get('category') || '';
   const selectedWard = searchParams.get('ward') || '';
+  const selectedDate = searchParams.get('date') || '';
   const ticketType = searchParams.get('ticketType') || '';
   const sort = searchParams.get('sort') || 'date';
   const page = parseInt(searchParams.get('page') || '1', 10);
 
   const [inputKeyword, setInputKeyword] = useState(keyword);
+
+  useEffect(() => {
+    setInputKeyword(keyword);
+  }, [keyword]);
 
   // Load categories and wards once
   useEffect(() => {
@@ -54,6 +59,7 @@ export default function EventsListing() {
 
   // Fetch events on filter change
   useEffect(() => {
+    let cancelled = false;
     const fetchEvents = async () => {
       setLoading(true);
       try {
@@ -61,24 +67,29 @@ export default function EventsListing() {
           keyword,
           category: selectedCategory,
           ward: selectedWard,
-          date: searchParams.get('date') || '',
+          date: selectedDate,
           ticketType,
           sort,
           page,
           limit: 12,
         });
-        setEvents(res.data);
-        setTotalPages(res.totalPages);
-        setTotalCount(res.total);
+        if (!cancelled) {
+          setEvents(res.data);
+          setTotalPages(res.totalPages);
+          setTotalCount(res.total);
+        }
       } catch (err) {
         console.error('Error fetching events:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchEvents();
-  }, [searchParams]);
+    return () => {
+      cancelled = true;
+    };
+  }, [keyword, selectedCategory, selectedWard, selectedDate, ticketType, sort, page]);
 
   const updateParam = (key, value) => {
     const newParams = new URLSearchParams(searchParams);
@@ -147,7 +158,7 @@ export default function EventsListing() {
                 <SlidersHorizontal className="w-4 h-4 text-primary" />
                 <span>Filters</span>
               </div>
-              {(keyword || selectedCategory || selectedWard || ticketType) && (
+              {(keyword || selectedCategory || selectedWard || selectedDate || ticketType) && (
                 <button
                   onClick={clearAllFilters}
                   className="text-[11px] font-semibold text-primary hover:underline"
@@ -244,9 +255,17 @@ export default function EventsListing() {
         {/* Right: Active Filters & Event Grid */}
         <div className="lg:col-span-3 space-y-6">
           {/* Active filter badges */}
-          {(keyword || selectedCategory || selectedWard || ticketType) && (
+          {(keyword || selectedCategory || selectedWard || selectedDate || ticketType) && (
             <div className="flex flex-wrap items-center gap-2 pb-2">
               <span className="text-xs text-on-surface-variant font-medium">Active:</span>
+              {selectedDate && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-low border border-outline-variant/60 rounded-pill text-xs">
+                  <span>Date: {selectedDate}</span>
+                  <button onClick={() => updateParam('date', '')} className="hover:text-primary">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
               {keyword && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-low border border-outline-variant/60 rounded-pill text-xs">
                   <span>Search: "{keyword}"</span>

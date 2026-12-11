@@ -32,40 +32,57 @@ export default function EventDetail() {
   const [event, setEvent] = useState(null);
   const [relatedEvents, setRelatedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [rsvpStatus, setRsvpStatus] = useState(null);
   const [isRsvpModalOpen, setIsRsvpModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchEvent = async () => {
       setLoading(true);
+      setFetchError('');
       try {
         const eventData = await getEvent(slugOrId);
+        if (cancelled) return;
         setEvent(eventData);
 
         // Check RSVP status if authenticated
         if (isAuthenticated && user?.id) {
           try {
             const rsvpData = await getEventRsvpStatus(eventData._id, user.id);
-            setRsvpStatus(rsvpData.status);
+            if (!cancelled) setRsvpStatus(rsvpData.status);
           } catch (e) {
             // ignore
           }
+        } else {
+          setRsvpStatus(null);
         }
 
         // Fetch related events
         if (eventData.category?._id) {
           const relRes = await getEvents({ category: eventData.category._id, limit: 3 });
-          setRelatedEvents(relRes.data.filter((e) => e._id !== eventData._id));
+          if (!cancelled) {
+            setRelatedEvents(relRes.data.filter((e) => e._id !== eventData._id));
+          }
         }
       } catch (err) {
-        console.error('Error fetching event details:', err);
+        if (!cancelled) {
+          if (err.message === 'Event not found') {
+            setEvent(null);
+          } else {
+            setFetchError(err.message || 'Failed to load event');
+          }
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchEvent();
+    return () => {
+      cancelled = true;
+    };
   }, [slugOrId, isAuthenticated, user?.id]);
 
   const isSaved = savedEventIds?.includes(event?._id);
@@ -83,7 +100,20 @@ export default function EventDetail() {
   const handleAddToCalendar = () => {
     if (!event) return;
     const start = new Date(event.date);
-    const end = event.endDate ? new Date(event.endDate) : new Date(start.getTime() + 3 * 60 * 60 * 1000);
+    if (Number.isNaN(start.getTime())) return;
+    const parsedEnd = event.endDate ? new Date(event.endDate) : null;
+    const end =
+      parsedEnd && !Number.isNaN(parsedEnd.getTime())
+        ? parsedEnd
+        : new Date(start.getTime() + 3 * 60 * 60 * 1000);
+
+    const escapeIcs = (str) =>
+      String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r/g, '')
+        .replace(/\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
 
     const formatTime = (d) => d.toISOString().replace(/-|:|\.\d+/g, '');
     const icsData = [
@@ -91,9 +121,9 @@ export default function EventDetail() {
       'VERSION:2.0',
       'PRODID:-//Ooru Utsava//Hassan Events//EN',
       'BEGIN:VEVENT',
-      `SUMMARY:${event.title}`,
-      `DESCRIPTION:${event.description.replace(/\n/g, '\\n')}`,
-      `LOCATION:${event.venue}, ${event.address}`,
+      `SUMMARY:${escapeIcs(event.title)}`,
+      `DESCRIPTION:${escapeIcs(event.description)}`,
+      `LOCATION:${escapeIcs([event.venue, event.address].filter(Boolean).join(', '))}`,
       `DTSTART:${formatTime(start)}`,
       `DTEND:${formatTime(end)}`,
       'STATUS:CONFIRMED',
@@ -102,16 +132,29 @@ export default function EventDetail() {
     ].join('\r\n');
 
     const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+    const objectUrl = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = window.URL.createObjectURL(blob);
+    link.href = objectUrl;
     link.setAttribute('download', `${event.slug || 'event'}.ics`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    window.URL.revokeObjectURL(objectUrl);
   };
 
   if (loading) {
     return <LoadingSkeleton type="detail" />;
+  }
+
+  if (fetchError) {
+    return (
+      <div className="text-center py-20 space-y-3">
+        <h2 className="text-xl font-bold text-rose-600">{fetchError}</h2>
+        <Link to="/events" className="text-primary font-bold inline-block">
+          ← Back to Events
+        </Link>
+      </div>
+    );
   }
 
   if (!event) {

@@ -12,7 +12,8 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/';
+  const rawRedirect = searchParams.get('redirect') || '/';
+  const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -93,32 +94,9 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Demo Quick Fills for Instant Evaluation */}
-        <div className="pt-4 border-t border-surface-low space-y-2 text-center">
-          <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center justify-center gap-1">
-            <Sparkles className="w-3 h-3 text-amber-500" /> Quick Demo Fill
-          </span>
-          <div className="grid grid-cols-2 gap-2 text-[11px]">
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('organizer@ooruutsava.in', 'password123')}
-              className="p-2 border border-outline-variant/60 rounded-xl hover:bg-surface-low text-primary font-semibold transition"
-            >
-              🎭 Organizer Login
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('admin@ooruutsava.in', 'password123')}
-              className="p-2 border border-outline-variant/60 rounded-xl hover:bg-surface-low text-secondary font-semibold transition"
-            >
-              🛡️ Admin Login
-            </button>
-          </div>
-        </div>
-
         <div className="text-center text-xs text-on-surface-variant">
           Don’t have an account?{' '}
-          <Link to={`/register?redirect=${redirect}`} className="text-primary font-bold hover:underline">
+          <Link to={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-primary font-bold hover:underline">
             Register as Organizer / Citizen
           </Link>
         </div>

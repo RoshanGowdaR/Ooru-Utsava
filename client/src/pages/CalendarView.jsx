@@ -30,7 +30,7 @@ export default function CalendarView() {
         const res = await getEvents({
           startDate: firstDay.toISOString(),
           endDate: lastDay.toISOString(),
-          limit: 50,
+          limit: 100,
         });
         setEvents(res.data);
       } catch (err) {
@@ -53,11 +53,17 @@ export default function CalendarView() {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const prevMonth = () => {
-    setCurrentDate(new Date(year, month - 1, 1));
+    const targetMonth = month - 1;
+    const maxDay = new Date(year, targetMonth + 1, 0).getDate();
+    setSelectedDay((d) => Math.min(d, maxDay));
+    setCurrentDate(new Date(year, targetMonth, 1));
   };
 
   const nextMonth = () => {
-    setCurrentDate(new Date(year, month + 1, 1));
+    const targetMonth = month + 1;
+    const maxDay = new Date(year, targetMonth + 1, 0).getDate();
+    setSelectedDay((d) => Math.min(d, maxDay));
+    setCurrentDate(new Date(year, targetMonth, 1));
   };
 
   // Map events to day

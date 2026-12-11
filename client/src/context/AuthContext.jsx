@@ -1,14 +1,18 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [savedEventIds, setSavedEventIds] = useState([]);
+  const loadRequestIdRef = useRef(0);
+  const saveLocksRef = useRef(new Set());
 
   const loadUserProfile = useCallback(async (authUser) => {
+    const requestId = ++loadRequestIdRef.current;
+
     if (!authUser) {
       setUser(null);
       setSavedEventIds([]);
@@ -16,11 +20,21 @@ export const AuthProvider = ({ children }) => {
     }
 
     try {
-      const [{ data: profile }, { data: savedRows }] = await Promise.all([
+      const [profileRes, savedRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
         supabase.from('saved_events').select('event_id').eq('user_id', authUser.id),
       ]);
 
+      if (requestId !== loadRequestIdRef.current) return;
+
+      if (profileRes.error) {
+        console.error('Failed to load profile row:', profileRes.error.message);
+      }
+      if (savedRes.error) {
+        console.error('Failed to load saved events:', savedRes.error.message);
+      }
+
+      const profile = profileRes.data;
       const resolvedUser = {
         _id: authUser.id,
         id: authUser.id,
@@ -34,8 +48,9 @@ export const AuthProvider = ({ children }) => {
       };
 
       setUser(resolvedUser);
-      setSavedEventIds((savedRows || []).map((r) => r.event_id));
+      setSavedEventIds((savedRes.data || []).map((r) => r.event_id));
     } catch (err) {
+      if (requestId !== loadRequestIdRef.current) return;
       console.error('Failed to load user profile', err);
       setUser({
         _id: authUser.id,
@@ -51,29 +66,12 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     let mounted = true;
 
-    const initAuth = async () => {
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (mounted) {
-          await loadUserProfile(session?.user || null);
-        }
-      } catch (err) {
-        console.error('Session initialization failed', err);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-
-    initAuth();
-
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) {
-        loadUserProfile(session?.user || null);
-      }
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
+      await loadUserProfile(session?.user || null);
+      if (mounted) setLoading(false);
     });
 
     return () => {
@@ -85,7 +83,6 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw new Error(error.message);
-    await loadUserProfile(data.user);
     return { success: true, user: data.user };
   };
 
@@ -117,7 +114,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(error.message);
+    loadRequestIdRef.current += 1;
     setUser(null);
     setSavedEventIds([]);
   };
@@ -126,23 +125,32 @@ export const AuthProvider = ({ children }) => {
     if (!user) {
       return { requiresLogin: true };
     }
+    if (saveLocksRef.current.has(eventId)) {
+      return { isSaved: savedEventIds.includes(eventId) };
+    }
+
+    saveLocksRef.current.add(eventId);
     const isSaved = savedEventIds.includes(eventId);
-    if (isSaved) {
-      const { error } = await supabase
-        .from('saved_events')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('event_id', eventId);
-      if (error) throw new Error(error.message);
-      setSavedEventIds((prev) => prev.filter((id) => id !== eventId));
-      return { isSaved: false };
-    } else {
-      const { error } = await supabase
-        .from('saved_events')
-        .insert({ user_id: user.id, event_id: eventId });
-      if (error) throw new Error(error.message);
-      setSavedEventIds((prev) => [...prev, eventId]);
-      return { isSaved: true };
+    try {
+      if (isSaved) {
+        const { error } = await supabase
+          .from('saved_events')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('event_id', eventId);
+        if (error) throw new Error(error.message);
+        setSavedEventIds((prev) => prev.filter((id) => id !== eventId));
+        return { isSaved: false };
+      } else {
+        const { error } = await supabase
+          .from('saved_events')
+          .insert({ user_id: user.id, event_id: eventId });
+        if (error) throw new Error(error.message);
+        setSavedEventIds((prev) => (prev.includes(eventId) ? prev : [...prev, eventId]));
+        return { isSaved: true };
+      }
+    } finally {
+      saveLocksRef.current.delete(eventId);
     }
   };
 
@@ -166,4 +174,10 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return ctx;
+};

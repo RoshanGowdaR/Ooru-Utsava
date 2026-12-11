@@ -50,17 +50,18 @@ export default function FestivalDetail() {
     );
   }
 
-  const startDateFormatted = new Date(festival.startDate).toLocaleDateString('en-IN', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const formatFestDate = (val) => {
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return 'TBA';
+    return d.toLocaleDateString('en-IN', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
 
-  const endDateFormatted = new Date(festival.endDate).toLocaleDateString('en-IN', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const startDateFormatted = formatFestDate(festival.startDate);
+  const endDateFormatted = formatFestDate(festival.endDate);
 
   return (
     <div className="space-y-12 pb-20">
@@ -141,6 +142,8 @@ export default function FestivalDetail() {
                         className="border border-outline-variant/50 rounded-xl overflow-hidden transition"
                       >
                         <button
+                          type="button"
+                          aria-expanded={isOpen}
                           onClick={() => setExpandedDay(isOpen ? -1 : index)}
                           className="w-full flex items-center justify-between p-4 bg-surface-low/60 hover:bg-surface-low transition text-left"
                         >

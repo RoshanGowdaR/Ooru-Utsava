@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getSavedEvents } from '../services/supabaseApi';
 import { useAuth } from '../context/AuthContext';
 import EventCard from '../components/common/EventCard';
@@ -9,6 +9,7 @@ import { Bookmark, Sparkles } from 'lucide-react';
 
 export default function SavedEvents() {
   const { isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
   const [savedEvents, setSavedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -82,7 +83,7 @@ export default function SavedEvents() {
           title="No saved events yet"
           description="Click the bookmark icon on any event card to save it here for easy reference."
           actionText="Browse Events"
-          onAction={() => window.location.assign('/events')}
+          onAction={() => navigate('/events')}
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

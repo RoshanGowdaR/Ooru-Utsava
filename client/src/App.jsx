@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
+import LoadingSkeleton from './components/common/LoadingSkeleton';
+import { useAuth } from './context/AuthContext';
 import Home from './pages/Home';
 import EventsListing from './pages/EventsListing';
 import EventDetail from './pages/EventDetail';
@@ -22,6 +24,34 @@ function ScrollToTop() {
   return null;
 }
 
+function ProtectedRoute({ children, requireOrganizer = false, requireAdmin = false }) {
+  const { loading, isAuthenticated, isOrganizer, isAdmin } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <LoadingSkeleton count={3} />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    const redirect = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/login?redirect=${redirect}`} replace />;
+  }
+
+  if (requireAdmin && !isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (requireOrganizer && !isOrganizer) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
 export default function App() {
   return (
     <div className="flex flex-col min-h-screen bg-surface">
@@ -37,9 +67,30 @@ export default function App() {
           <Route path="/saved" element={<SavedEvents />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/dashboard" element={<OrganizerDashboard />} />
-          <Route path="/dashboard/create" element={<OrganizerDashboard />} />
-          <Route path="/admin" element={<AdminPanel />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute requireOrganizer>
+                <OrganizerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/create"
+            element={
+              <ProtectedRoute requireOrganizer>
+                <OrganizerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminPanel />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

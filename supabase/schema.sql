@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Ooru Utsava — Supabase Postgres Schema, RLS Policies & Triggers
--- Run this in Supabase Dashboard -> SQL Editor BEFORE running seed.sql
+-- Idempotent: safe to run on initial setup or re-run to update policies/triggers
 -- ============================================================================
 
 -- Extensions
@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS public.events (
   ticket_price NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (ticket_price >= 0),
   capacity INTEGER NOT NULL DEFAULT 0 CHECK (capacity >= 0),
   rsvp_count INTEGER NOT NULL DEFAULT 0 CHECK (rsvp_count >= 0),
-  status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('pending', 'approved', 'rejected')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   reject_reason TEXT DEFAULT '',
   tags TEXT[] NOT NULL DEFAULT '{}',
   is_featured BOOLEAN NOT NULL DEFAULT false,
@@ -172,8 +172,10 @@ AS $$
   );
 $$;
 
+REVOKE EXECUTE ON FUNCTION private.is_admin() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.is_organizer_or_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.is_admin() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION private.is_organizer_or_admin() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.is_organizer_or_admin() TO authenticated;
 
 -- ============================================================================
 -- 4. TRIGGERS (TIMESTAMPS, AUTH PROFILE SYNC, COUNTERS, ROLE PROTECTION)
@@ -247,11 +249,10 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION private.handle_new_user();
 
--- Prevent non-admin users from escalating their own role
+-- Prevent non-admin users from escalating their own role (SECURITY INVOKER so current_user is the caller)
 CREATE OR REPLACE FUNCTION private.prevent_role_escalation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
@@ -269,6 +270,55 @@ DROP TRIGGER IF EXISTS trg_prevent_role_escalation ON public.profiles;
 CREATE TRIGGER trg_prevent_role_escalation
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION private.prevent_role_escalation();
+
+-- Protect moderation & counter fields on events from non-admin modification
+CREATE OR REPLACE FUNCTION private.protect_event_moderation_fields()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF current_user IN ('postgres', 'supabase_admin', 'service_role') OR (SELECT private.is_admin()) THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.organizer_id IS DISTINCT FROM OLD.organizer_id THEN
+    RAISE EXCEPTION 'Cannot reassign event organizer';
+  END IF;
+  IF NEW.status IS DISTINCT FROM OLD.status
+     OR NEW.reject_reason IS DISTINCT FROM OLD.reject_reason
+     OR NEW.is_featured IS DISTINCT FROM OLD.is_featured
+     OR NEW.rsvp_count IS DISTINCT FROM OLD.rsvp_count THEN
+    RAISE EXCEPTION 'Only administrators or system triggers can modify moderation and stat fields';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_event_moderation_fields ON public.events;
+CREATE TRIGGER trg_protect_event_moderation_fields
+  BEFORE UPDATE ON public.events
+  FOR EACH ROW EXECUTE FUNCTION private.protect_event_moderation_fields();
+
+-- Prevent reassigning RSVP event_id on update
+CREATE OR REPLACE FUNCTION private.protect_rsvp_event_id()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.event_id IS DISTINCT FROM OLD.event_id OR NEW.user_id IS DISTINCT FROM OLD.user_id THEN
+    RAISE EXCEPTION 'Cannot reassign RSVP user or event';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_rsvp_event_id ON public.rsvps;
+CREATE TRIGGER trg_protect_rsvp_event_id
+  BEFORE UPDATE ON public.rsvps
+  FOR EACH ROW EXECUTE FUNCTION private.protect_rsvp_event_id();
 
 -- Keep events.rsvp_count in sync when RSVPs are added/changed/removed
 CREATE OR REPLACE FUNCTION private.sync_rsvp_count()
@@ -305,7 +355,7 @@ CREATE TRIGGER trg_sync_rsvp_count
   AFTER INSERT OR UPDATE OR DELETE ON public.rsvps
   FOR EACH ROW EXECUTE FUNCTION private.sync_rsvp_count();
 
--- Keep categories.event_count and wards.event_count in sync
+-- Keep categories.event_count and wards.event_count in sync (only update changed rows)
 CREATE OR REPLACE FUNCTION private.recalculate_event_counters()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -314,16 +364,24 @@ SET search_path = ''
 AS $$
 BEGIN
   UPDATE public.categories c
-  SET event_count = (
-    SELECT COUNT(*)::INTEGER FROM public.events e
-    WHERE e.category_id = c.id AND e.status = 'approved'
-  );
+  SET event_count = sub.cnt
+  FROM (
+    SELECT c2.id, COUNT(e.id)::INTEGER AS cnt
+    FROM public.categories c2
+    LEFT JOIN public.events e ON e.category_id = c2.id AND e.status = 'approved'
+    GROUP BY c2.id
+  ) sub
+  WHERE c.id = sub.id AND c.event_count IS DISTINCT FROM sub.cnt;
 
   UPDATE public.wards w
-  SET event_count = (
-    SELECT COUNT(*)::INTEGER FROM public.events e
-    WHERE e.ward_id = w.id AND e.status = 'approved'
-  );
+  SET event_count = sub.cnt
+  FROM (
+    SELECT w2.id, COUNT(e.id)::INTEGER AS cnt
+    FROM public.wards w2
+    LEFT JOIN public.events e ON e.ward_id = w2.id AND e.status = 'approved'
+    GROUP BY w2.id
+  ) sub
+  WHERE w.id = sub.id AND w.event_count IS DISTINCT FROM sub.cnt;
 
   RETURN NULL;
 END;
@@ -347,8 +405,11 @@ ALTER TABLE public.rsvps ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.saved_events ENABLE ROW LEVEL SECURITY;
 
 -- Table Grants for PostgREST Data API
-GRANT SELECT ON public.wards, public.categories, public.festivals, public.events, public.profiles TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles, public.events, public.rsvps, public.saved_events TO authenticated;
+REVOKE ALL ON public.profiles FROM anon;
+REVOKE DELETE ON public.profiles FROM authenticated;
+GRANT SELECT ON public.wards, public.categories, public.festivals, public.events TO anon;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.events, public.rsvps, public.saved_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.wards, public.categories, public.festivals TO authenticated;
 
 -- WARDS policies
@@ -387,13 +448,12 @@ CREATE POLICY festivals_admin_write ON public.festivals
   USING ((SELECT private.is_admin()))
   WITH CHECK ((SELECT private.is_admin()));
 
--- PROFILES policies
+-- PROFILES policies (strictly owner or admin; never anon)
 DROP POLICY IF EXISTS profiles_select_policy ON public.profiles;
 CREATE POLICY profiles_select_policy ON public.profiles
-  FOR SELECT TO anon, authenticated
+  FOR SELECT TO authenticated
   USING (
-    role IN ('organizer', 'admin')
-    OR id = (SELECT auth.uid())
+    id = (SELECT auth.uid())
     OR (SELECT private.is_admin())
   );
 
@@ -406,7 +466,13 @@ DROP POLICY IF EXISTS profiles_update_self ON public.profiles;
 CREATE POLICY profiles_update_self ON public.profiles
   FOR UPDATE TO authenticated
   USING (id = (SELECT auth.uid()) OR (SELECT private.is_admin()))
-  WITH CHECK (id = (SELECT auth.uid()) OR (SELECT private.is_admin()));
+  WITH CHECK (
+    (SELECT private.is_admin())
+    OR (
+      id = (SELECT auth.uid())
+      AND role = (SELECT p.role FROM public.profiles p WHERE p.id = (SELECT auth.uid()))
+    )
+  );
 
 -- EVENTS policies
 DROP POLICY IF EXISTS events_select_policy ON public.events;
@@ -422,8 +488,14 @@ DROP POLICY IF EXISTS events_insert_organizer ON public.events;
 CREATE POLICY events_insert_organizer ON public.events
   FOR INSERT TO authenticated
   WITH CHECK (
-    organizer_id = (SELECT auth.uid())
-    AND (SELECT private.is_organizer_or_admin())
+    (SELECT private.is_admin())
+    OR (
+      organizer_id = (SELECT auth.uid())
+      AND (SELECT private.is_organizer_or_admin())
+      AND status = 'pending'
+      AND is_featured = false
+      AND rsvp_count = 0
+    )
   );
 
 DROP POLICY IF EXISTS events_update_owner_or_admin ON public.events;
@@ -437,7 +509,7 @@ CREATE POLICY events_delete_owner_or_admin ON public.events
   FOR DELETE TO authenticated
   USING (organizer_id = (SELECT auth.uid()) OR (SELECT private.is_admin()));
 
--- RSVPS policies
+-- RSVPS policies (only on approved events)
 DROP POLICY IF EXISTS rsvps_select_own ON public.rsvps;
 CREATE POLICY rsvps_select_own ON public.rsvps
   FOR SELECT TO authenticated
@@ -446,7 +518,13 @@ CREATE POLICY rsvps_select_own ON public.rsvps
 DROP POLICY IF EXISTS rsvps_insert_own ON public.rsvps;
 CREATE POLICY rsvps_insert_own ON public.rsvps
   FOR INSERT TO authenticated
-  WITH CHECK (user_id = (SELECT auth.uid()));
+  WITH CHECK (
+    user_id = (SELECT auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.events e
+      WHERE e.id = event_id AND e.status = 'approved'
+    )
+  );
 
 DROP POLICY IF EXISTS rsvps_update_own ON public.rsvps;
 CREATE POLICY rsvps_update_own ON public.rsvps
@@ -459,7 +537,7 @@ CREATE POLICY rsvps_delete_own ON public.rsvps
   FOR DELETE TO authenticated
   USING (user_id = (SELECT auth.uid()));
 
--- SAVED EVENTS policies
+-- SAVED EVENTS policies (only on approved events)
 DROP POLICY IF EXISTS saved_events_select_own ON public.saved_events;
 CREATE POLICY saved_events_select_own ON public.saved_events
   FOR SELECT TO authenticated
@@ -468,7 +546,13 @@ CREATE POLICY saved_events_select_own ON public.saved_events
 DROP POLICY IF EXISTS saved_events_insert_own ON public.saved_events;
 CREATE POLICY saved_events_insert_own ON public.saved_events
   FOR INSERT TO authenticated
-  WITH CHECK (user_id = (SELECT auth.uid()));
+  WITH CHECK (
+    user_id = (SELECT auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.events e
+      WHERE e.id = event_id AND e.status = 'approved'
+    )
+  );
 
 DROP POLICY IF EXISTS saved_events_delete_own ON public.saved_events;
 CREATE POLICY saved_events_delete_own ON public.saved_events

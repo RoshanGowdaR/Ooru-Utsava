@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
   getAdminStats,
   getPendingEvents,
@@ -16,12 +17,17 @@ import {
 } from 'lucide-react';
 
 export default function AdminPanel() {
+  const { isAdmin } = useAuth();
   const [stats, setStats] = useState(null);
   const [pendingEvents, setPendingEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionMsg, setActionMsg] = useState('');
 
   const fetchAdminData = async () => {
+    if (!isAdmin) {
+      setLoading(false);
+      return;
+    }
     try {
       const [statsData, pendingList] = await Promise.all([
         getAdminStats(),
@@ -38,13 +44,19 @@ export default function AdminPanel() {
 
   useEffect(() => {
     fetchAdminData();
-  }, []);
+  }, [isAdmin]);
 
   const handleStatusUpdate = async (id, status) => {
+    let rejectReason = '';
+    if (status === 'rejected') {
+      const reason = window.prompt('Optional rejection reason for the organizer:', '');
+      if (reason === null) return;
+      rejectReason = reason.trim();
+    }
     try {
-      await updateEventStatus(id, status);
+      await updateEventStatus(id, status, rejectReason);
       setActionMsg(`Event ${status} successfully!`);
-      fetchAdminData();
+      await fetchAdminData();
       setTimeout(() => setActionMsg(''), 3000);
     } catch (err) {
       alert(err.message || 'Failed to update status');
@@ -115,7 +127,11 @@ export default function AdminPanel() {
           </span>
         </div>
 
-        {pendingEvents.length === 0 ? (
+        {loading ? (
+          <div className="p-8 text-center text-xs text-on-surface-variant">
+            Loading moderation queue...
+          </div>
+        ) : pendingEvents.length === 0 ? (
           <div className="text-center py-12 space-y-2 text-on-surface-variant">
             <CheckCircle className="w-10 h-10 text-emerald-500 mx-auto" />
             <h4 className="font-bold text-sm text-on-surface">Queue is Clear</h4>

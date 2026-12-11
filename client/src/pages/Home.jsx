@@ -82,7 +82,9 @@ export default function Home() {
     }
   };
 
-  const mainFestival = festivals[0] || {
+  const totalCategoryEvents = categories.reduce((sum, c) => sum + (c.eventCount || 0), 0);
+
+  const mainFestival = festivals[0] || (!loading ? {
     name: 'Hasanamba Temple Annual Jatre 2026',
     slug: 'hasanamba-temple-annual-jatre-2026',
     description: 'The monumental annual opening of Goddess Hasanamba sanctum. Over 15 lakh devotees across South India gather for darshan, Rathotsava, and 10 days of non-stop Malnad festivities.',
@@ -90,7 +92,7 @@ export default function Home() {
     endDate: '2026-11-04',
     heroImage: 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80',
     facilities: ['Special Darshan Queue', '24h Annadana Prasadam', 'KSRTC Feeder Buses'],
-  };
+  } : null);
 
   return (
     <div className="space-y-16 pb-20">
@@ -201,6 +203,7 @@ export default function Home() {
       </section>
 
       {/* 2. FEATURED FESTIVAL SPOTLIGHT */}
+      {mainFestival && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl overflow-hidden shadow-elevated border border-primary/20 bg-black text-white">
           <img
@@ -247,7 +250,7 @@ export default function Home() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/events?category=Religious+%26+Jatre"
+                to="/events?category=religious-jatre"
                 className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-pill backdrop-blur-md border border-white/20 transition"
               >
                 All Jatre Events
@@ -256,6 +259,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. CATEGORY FILTER PILLS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -280,7 +284,7 @@ export default function Home() {
             category={{ name: 'All Categories', icon: 'grid_view' }}
             active={!selectedCategory}
             onClick={() => navigate('/events')}
-            count={featuredEvents.length + todayEvents.length}
+            count={totalCategoryEvents}
           />
           {categories.map((cat) => (
             <CategoryChip

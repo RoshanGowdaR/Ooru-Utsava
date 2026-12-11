@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, HeartHandshake, Sparkles, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { toggleOrUpdateRsvp } from '../../services/supabaseApi';
@@ -11,6 +11,14 @@ export default function RSVPModal({ event, isOpen, onClose, onRsvpUpdated, curre
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedStatus(currentStatus || 'going');
+      setError('');
+      setSuccessMsg('');
+    }
+  }, [isOpen, currentStatus]);
 
   if (!isOpen) return null;
 

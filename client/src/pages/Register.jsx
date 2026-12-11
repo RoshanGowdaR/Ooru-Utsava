@@ -16,7 +16,8 @@ export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/';
+  const rawRedirect = searchParams.get('redirect') || '/';
+  const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -161,7 +162,7 @@ export default function Register() {
 
         <div className="text-center text-xs text-on-surface-variant">
           Already have an account?{' '}
-          <Link to={`/login?redirect=${redirect}`} className="text-primary font-bold hover:underline">
+          <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-primary font-bold hover:underline">
             Sign In
           </Link>
         </div>

@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 export default function OrganizerDashboard() {
-  const { user } = useAuth();
+  const { user, isOrganizer, isAdmin } = useAuth();
   const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [wards, setWards] = useState([]);
@@ -51,22 +51,22 @@ export default function OrganizerDashboard() {
   const [formSuccess, setFormSuccess] = useState('');
 
   const fetchOrganizerEvents = async () => {
-    if (!user) {
+    if (!user?.id || !isOrganizer) {
       setLoading(false);
       return;
     }
     try {
       const [evtRes, catList, wardList] = await Promise.all([
-        getEvents({ limit: 100, status: '' }),
+        getEvents({
+          limit: 100,
+          status: '',
+          organizerId: isAdmin ? undefined : user.id,
+        }),
         getCategories(),
         getWards(),
       ]);
 
-      // Filter events created by current user or show all if admin
-      const myEvts = evtRes.data.filter(
-        (e) => e.organizer?._id === user?._id || user?.role === 'admin'
-      );
-      setEvents(myEvts);
+      setEvents(evtRes.data);
       setCategories(catList);
       setWards(wardList);
     } catch (err) {
@@ -78,7 +78,7 @@ export default function OrganizerDashboard() {
 
   useEffect(() => {
     fetchOrganizerEvents();
-  }, [user]);
+  }, [user?.id, isOrganizer, isAdmin]);
 
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
@@ -95,9 +95,13 @@ export default function OrganizerDashboard() {
 
       const created = await createEvent(payload, user);
       if (created) {
-        setFormSuccess('Event published successfully!');
+        setFormSuccess(
+          created.status === 'approved'
+            ? 'Event published successfully!'
+            : 'Event submitted for admin approval!'
+        );
         setShowCreateModal(false);
-        fetchOrganizerEvents();
+        await fetchOrganizerEvents();
         // Reset form
         setFormData({
           title: '',
@@ -158,6 +162,16 @@ export default function OrganizerDashboard() {
         </button>
       </div>
 
+      {/* Feedback Banner */}
+      {formSuccess && (
+        <div className="p-3 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 flex items-center justify-between">
+          <span>{formSuccess}</span>
+          <button type="button" onClick={() => setFormSuccess('')} className="text-emerald-700 hover:underline">
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-2xl border border-outline-variant/40 shadow-sm">
@@ -178,7 +192,9 @@ export default function OrganizerDashboard() {
             <CheckCircle className="w-5 h-5" />
             <span>Verified Organizer</span>
           </div>
-          <div className="text-[11px] text-on-surface-variant mt-1">Direct instant publishing active</div>
+          <div className="text-[11px] text-on-surface-variant mt-1">
+            {isAdmin ? 'Admin instant publishing active' : 'New events require admin approval'}
+          </div>
         </div>
       </div>
 
@@ -189,7 +205,9 @@ export default function OrganizerDashboard() {
           <span className="text-xs text-on-surface-variant">{events.length} items</span>
         </div>
 
-        {events.length === 0 ? (
+        {loading ? (
+          <div className="p-6 text-center text-xs text-on-surface-variant">Loading your events...</div>
+        ) : events.length === 0 ? (
           <div className="text-center py-16 space-y-3">
             <Calendar className="w-10 h-10 text-on-surface-variant/40 mx-auto" />
             <p className="text-xs text-on-surface-variant">You have not published any events yet.</p>
@@ -214,9 +232,20 @@ export default function OrganizerDashboard() {
                     className="w-16 h-16 rounded-xl object-cover border border-outline-variant/40 flex-shrink-0"
                   />
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-primary-light/40 text-primary">
                         {evt.category?.name || 'Event'}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-pill text-[10px] font-bold capitalize ${
+                          evt.status === 'approved'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : evt.status === 'rejected'
+                              ? 'bg-rose-100 text-rose-700'
+                              : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {evt.status || 'pending'}
                       </span>
                       <span className="text-xs text-on-surface-variant">
                         {new Date(evt.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })} • {evt.time}
@@ -225,6 +254,9 @@ export default function OrganizerDashboard() {
                     <h4 className="font-headline font-bold text-sm text-on-surface">
                       {evt.title}
                     </h4>
+                    {evt.status === 'rejected' && evt.rejectReason && (
+                      <p className="text-[11px] text-rose-600">Reason: {evt.rejectReason}</p>
+                    )}
                     <p className="text-[11px] text-on-surface-variant flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-tertiary" />
                       <span>{evt.venue} {evt.ward ? `(Ward ${evt.ward.number})` : ''}</span>
@@ -403,7 +435,13 @@ export default function OrganizerDashboard() {
                   <select
                     aria-label="Ticket Type"
                     value={formData.ticketType}
-                    onChange={(e) => setFormData({ ...formData, ticketType: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        ticketType: e.target.value,
+                        ticketPrice: e.target.value === 'free' ? 0 : formData.ticketPrice,
+                      })
+                    }
                     className="w-full p-2.5 border border-outline-variant/60 rounded-xl focus:outline-none focus:border-primary bg-white"
                   >
                     <option value="free">Free Entry</option>

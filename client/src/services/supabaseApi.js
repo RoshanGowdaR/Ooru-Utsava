@@ -4,13 +4,37 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 
 const isUuid = (val) => typeof val === 'string' && UUID_REGEX.test(val);
 
-const slugifyText = (text) =>
-  String(text || '')
+const slugifyText = (text) => {
+  const slug = String(text || '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9\s-]/g, '')
     .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return slug || 'event';
+};
+
+// Strip PostgREST filter syntax characters and escape LIKE wildcards
+const sanitizePostgrestValue = (val) =>
+  String(val || '')
+    .trim()
+    .replace(/[,()\\"]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+const escapeLikePattern = (val) =>
+  sanitizePostgrestValue(val).replace(/[%_]/g, (ch) => `\\${ch}`);
+
+const parseValidDate = (val) => {
+  if (!val) return null;
+  if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+    const [y, m, d] = val.trim().split('-').map(Number);
+    const local = new Date(y, m - 1, d);
+    return Number.isNaN(local.getTime()) ? null : local;
+  }
+  const parsed = new Date(val);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
 
 // ---------- Row Mappers (keep UI field names consistent) ----------
 
@@ -43,7 +67,6 @@ export const mapCategory = (c) =>
 
 export const mapEvent = (e) => {
   if (!e) return null;
-  const profile = e.organizer_profile || null;
   return {
     _id: e.id,
     id: e.id,
@@ -55,12 +78,12 @@ export const mapEvent = (e) => {
     organizer: {
       _id: e.organizer_id || null,
       id: e.organizer_id || null,
-      name: profile?.name || e.organizer_name || 'Hassan Community Committee',
-      email: profile?.email || e.organizer_email || '',
-      phone: profile?.phone || e.organizer_phone || '',
-      avatar: profile?.avatar || e.organizer_avatar || '',
-      bio: profile?.bio || e.organizer_bio || '',
-      role: profile?.role || 'organizer',
+      name: e.organizer_name || 'Hassan Community Committee',
+      email: e.organizer_email || '',
+      phone: e.organizer_phone || '',
+      avatar: e.organizer_avatar || '',
+      bio: e.organizer_bio || '',
+      role: 'organizer',
     },
     date: e.date,
     endDate: e.end_date,
@@ -110,8 +133,7 @@ export const mapFestival = (f, relatedEvents = []) =>
 const EVENT_SELECT = `
   *,
   category:categories(id, name, slug, icon, color, event_count),
-  ward:wards(id, number, name, area, coordinates, event_count),
-  organizer_profile:profiles!events_organizer_id_fkey(id, name, email, phone, avatar, bio, role)
+  ward:wards(id, number, name, area, coordinates, event_count)
 `;
 
 // ---------- Categories & Wards ----------
@@ -166,7 +188,6 @@ export async function getTodayEvents() {
   if (error) throw error;
   if (data && data.length > 0) return data.map(mapEvent);
 
-  // Fallback to upcoming approved events if none fall strictly within 7 days
   const { data: upcoming, error: upcomingErr } = await supabase
     .from('events')
     .select(EVENT_SELECT)
@@ -183,6 +204,7 @@ export async function getEvents({
   keyword,
   category,
   ward,
+  organizerId,
   date,
   startDate,
   endDate,
@@ -193,37 +215,48 @@ export async function getEvents({
   page = 1,
   limit = 12,
 } = {}) {
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 12));
+
   let categoryId = null;
   if (category) {
     if (isUuid(category)) {
       categoryId = category;
     } else {
-      const { data: catRow } = await supabase
+      const cleanCatSlug = slugifyText(category);
+      const cleanCatName = sanitizePostgrestValue(category);
+      const { data: catRow, error: catErr } = await supabase
         .from('categories')
         .select('id')
-        .or(`slug.eq.${slugifyText(category)},name.eq.${category.replace(/[,()]/g, '')}`)
+        .or(`slug.eq.${cleanCatSlug},name.eq."${cleanCatName}"`)
         .limit(1)
         .maybeSingle();
+      if (catErr) throw catErr;
       if (!catRow) {
-        return { data: [], total: 0, totalPages: 1, currentPage: page };
+        return { data: [], total: 0, totalPages: 1, currentPage: pageNum };
       }
       categoryId = catRow.id;
     }
   }
 
   let wardId = null;
-  if (ward) {
+  if (ward !== undefined && ward !== null && String(ward).trim() !== '') {
     if (isUuid(ward)) {
       wardId = ward;
-    } else if (!Number.isNaN(Number(ward))) {
-      const { data: wardRow } = await supabase
+    } else {
+      const wardNum = Number(ward);
+      if (!Number.isInteger(wardNum) || wardNum < 1 || wardNum > 35) {
+        return { data: [], total: 0, totalPages: 1, currentPage: pageNum };
+      }
+      const { data: wardRow, error: wardErr } = await supabase
         .from('wards')
         .select('id')
-        .eq('number', Number(ward))
+        .eq('number', wardNum)
         .limit(1)
         .maybeSingle();
+      if (wardErr) throw wardErr;
       if (!wardRow) {
-        return { data: [], total: 0, totalPages: 1, currentPage: page };
+        return { data: [], total: 0, totalPages: 1, currentPage: pageNum };
       }
       wardId = wardRow.id;
     }
@@ -233,6 +266,9 @@ export async function getEvents({
 
   if (status) {
     query = query.eq('status', status);
+  }
+  if (organizerId) {
+    query = query.eq('organizer_id', organizerId);
   }
   if (categoryId) {
     query = query.eq('category_id', categoryId);
@@ -248,19 +284,32 @@ export async function getEvents({
   }
 
   if (date) {
-    const startOfDay = new Date(date);
+    const startOfDay = parseValidDate(date);
+    if (!startOfDay) {
+      return { data: [], total: 0, totalPages: 1, currentPage: pageNum };
+    }
     startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date(date);
+    const endOfDay = new Date(startOfDay);
     endOfDay.setHours(23, 59, 59, 999);
     query = query.gte('date', startOfDay.toISOString()).lte('date', endOfDay.toISOString());
   } else {
-    if (startDate) query = query.gte('date', new Date(startDate).toISOString());
-    if (endDate) query = query.lte('date', new Date(endDate).toISOString());
+    if (startDate) {
+      const start = parseValidDate(startDate);
+      if (!start) return { data: [], total: 0, totalPages: 1, currentPage: pageNum };
+      query = query.gte('date', start.toISOString());
+    }
+    if (endDate) {
+      const end = parseValidDate(endDate);
+      if (!end) return { data: [], total: 0, totalPages: 1, currentPage: pageNum };
+      query = query.lte('date', end.toISOString());
+    }
   }
 
   if (keyword && keyword.trim()) {
-    const clean = keyword.trim().replace(/[,()]/g, ' ');
-    query = query.or(`title.ilike.%${clean}%,description.ilike.%${clean}%,venue.ilike.%${clean}%`);
+    const clean = escapeLikePattern(keyword);
+    if (clean) {
+      query = query.or(`title.ilike.%${clean}%,description.ilike.%${clean}%,venue.ilike.%${clean}%`);
+    }
   }
 
   if (sort === 'popular') {
@@ -273,8 +322,6 @@ export async function getEvents({
     query = query.order('date', { ascending: true });
   }
 
-  const pageNum = parseInt(page, 10) || 1;
-  const limitNum = parseInt(limit, 10) || 12;
   const from = (pageNum - 1) * limitNum;
   const to = from + limitNum - 1;
 
@@ -304,7 +351,16 @@ export async function getEvent(slugOrId) {
 }
 
 export async function createEvent(payload, user) {
+  if (!user?.id) throw new Error('Please sign in to publish an event');
+
+  const parsedDate = parseValidDate(payload.date);
+  if (!parsedDate) throw new Error('Please enter a valid event date');
+
+  const parsedEndDate = payload.endDate ? parseValidDate(payload.endDate) : null;
   const slug = `${slugifyText(payload.title)}-${Date.now().toString(36)}`;
+  const isAdmin = user.role === 'admin';
+  const isPaid = payload.ticketType === 'paid';
+
   const row = {
     title: payload.title,
     slug,
@@ -312,22 +368,24 @@ export async function createEvent(payload, user) {
     category_id: payload.category,
     ward_id: payload.ward,
     organizer_id: user.id,
-    organizer_name: user.name,
-    organizer_email: user.email,
-    organizer_phone: user.phone || '',
+    organizer_name: user.name || 'Hassan Community Organizer',
+    organizer_email: '',
+    organizer_phone: '',
     organizer_avatar: user.avatar || '',
     organizer_bio: user.bio || '',
-    date: new Date(payload.date).toISOString(),
-    end_date: payload.endDate ? new Date(payload.endDate).toISOString() : null,
+    date: parsedDate.toISOString(),
+    end_date: parsedEndDate ? parsedEndDate.toISOString() : null,
     time: payload.time,
     end_time: payload.endTime || '',
     venue: payload.venue,
     address: payload.address || '',
     poster: payload.poster || '',
-    ticket_type: payload.ticketType || 'free',
-    ticket_price: Number(payload.ticketPrice || 0),
+    ticket_type: isPaid ? 'paid' : 'free',
+    ticket_price: isPaid ? Math.max(0, Number(payload.ticketPrice || 0)) : 0,
     tags: Array.isArray(payload.tags) ? payload.tags.filter(Boolean) : [],
-    status: 'approved',
+    status: isAdmin ? 'approved' : 'pending',
+    is_featured: false,
+    rsvp_count: 0,
   };
 
   const { data, error } = await supabase
@@ -351,6 +409,7 @@ export async function getFestivals() {
   const { data, error } = await supabase
     .from('festivals')
     .select('*')
+    .order('is_featured', { ascending: false })
     .order('start_date', { ascending: true });
   if (error) throw error;
   return (data || []).map((f) => mapFestival(f));
@@ -369,11 +428,12 @@ export async function getFestival(slugOrId) {
 
   let relatedEvents = [];
   if (Array.isArray(data.related_event_ids) && data.related_event_ids.length > 0) {
-    const { data: relRows } = await supabase
+    const { data: relRows, error: relErr } = await supabase
       .from('events')
       .select(EVENT_SELECT)
       .in('id', data.related_event_ids)
       .eq('status', 'approved');
+    if (relErr) throw relErr;
     relatedEvents = (relRows || []).map(mapEvent);
   }
 
@@ -392,9 +452,10 @@ export async function getEventRsvpStatus(eventId, userId) {
     .maybeSingle();
 
   if (error) throw error;
+  const activeStatus = data?.status && data.status !== 'cancelled' ? data.status : null;
   return {
-    isRsvpd: Boolean(data),
-    status: data?.status || null,
+    isRsvpd: Boolean(activeStatus),
+    status: activeStatus,
   };
 }
 
@@ -461,15 +522,20 @@ export async function getSavedEvents(userId) {
 // ---------- Admin ----------
 
 export async function getAdminStats() {
+  const results = await Promise.all([
+    supabase.from('events').select('*', { count: 'exact', head: true }),
+    supabase.from('events').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
+    supabase.from('events').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('profiles').select('*', { count: 'exact', head: true }),
+    supabase.from('categories').select('*', { count: 'exact', head: true }),
+    supabase.from('wards').select('*', { count: 'exact', head: true }),
+  ]);
+
+  const firstError = results.find((r) => r.error)?.error;
+  if (firstError) throw firstError;
+
   const [totalEvents, approvedEvents, pendingEvents, totalUsers, totalCategories, totalWards] =
-    await Promise.all([
-      supabase.from('events').select('*', { count: 'exact', head: true }),
-      supabase.from('events').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-      supabase.from('events').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('profiles').select('*', { count: 'exact', head: true }),
-      supabase.from('categories').select('*', { count: 'exact', head: true }),
-      supabase.from('wards').select('*', { count: 'exact', head: true }),
-    ]);
+    results;
 
   return {
     totalEvents: totalEvents.count || 0,
