@@ -88,10 +88,12 @@ export const AuthProvider = ({ children }) => {
 
   const register = async ({ name, email, password, phone, role }) => {
     const safeRole = role === 'organizer' ? 'organizer' : 'user';
+    const emailRedirectTo = `${window.location.origin}/login`;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        emailRedirectTo,
         data: {
           name,
           phone: phone || '',
@@ -111,6 +113,19 @@ export const AuthProvider = ({ children }) => {
       requiresEmailVerification: true,
       message: 'Account created! Please check your email to verify your address before signing in.',
     };
+  };
+
+  const resendVerificationEmail = async (email) => {
+    if (!email) throw new Error('Please enter your email address first.');
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    });
+    if (error) throw new Error(error.message);
+    return { success: true, message: 'Verification email resent! Please check your inbox and spam folder.' };
   };
 
   const logout = async () => {
@@ -161,6 +176,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         register,
+        resendVerificationEmail,
         logout,
         savedEventIds,
         toggleSaveEvent,

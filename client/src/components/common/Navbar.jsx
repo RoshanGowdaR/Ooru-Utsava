@@ -26,7 +26,7 @@ export default function Navbar() {
 
   const navLinks = [
     { name: 'Events', path: '/events' },
-    { name: 'Festivals', path: '/events?category=religious-jatre' },
+    { name: 'Festivals', path: '/festivals' },
     { name: 'Calendar', path: '/calendar' },
   ];
 

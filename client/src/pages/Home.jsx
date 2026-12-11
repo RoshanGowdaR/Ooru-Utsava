@@ -250,10 +250,10 @@ export default function Home() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/events?category=religious-jatre"
+                to="/festivals"
                 className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-pill backdrop-blur-md border border-white/20 transition"
               >
-                All Jatre Events
+                All Karnataka Festivals (31 Districts)
               </Link>
             </div>
           </div>

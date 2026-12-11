@@ -75,9 +75,18 @@ export default function FestivalDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
 
         <div className="absolute bottom-6 left-4 right-4 sm:bottom-12 sm:left-8 sm:right-8 max-w-4xl space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded-pill text-xs font-bold">
-            <Flame className="w-3.5 h-3.5" />
-            <span>HISTORIC ANNUAL CELEBRATION</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded-pill text-xs font-bold">
+              <Flame className="w-3.5 h-3.5" />
+              <span>KARNATAKA HERITAGE FESTIVAL</span>
+            </div>
+            <Link
+              to={`/festivals?district=${encodeURIComponent(festival.district || 'Hassan')}`}
+              className="inline-flex items-center gap-1 px-3 py-1 bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-pill text-xs font-bold transition"
+            >
+              <MapPin className="w-3.5 h-3.5 text-emerald-300" />
+              <span>{festival.district || 'Hassan'} District</span>
+            </Link>
           </div>
 
           <h1 className="font-headline text-3xl sm:text-5xl font-extrabold leading-tight drop-shadow-md">

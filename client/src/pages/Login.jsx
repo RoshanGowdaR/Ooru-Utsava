@@ -1,37 +1,87 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, LogIn, AlertCircle, Sparkles } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
+  const [showResend, setShowResend] = useState(false);
+  const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { login, resendVerificationEmail, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawRedirect = searchParams.get('redirect') || '/';
   const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
 
+  // Handle Supabase email verification callback hash parameters cleanly
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) return;
+
+    const params = new URLSearchParams(hash.substring(1));
+    const errorCode = params.get('error_code');
+    const errorDesc = params.get('error_description');
+    const authType = params.get('type');
+    const hasToken = params.has('access_token');
+
+    if (errorDesc || errorCode) {
+      const friendly =
+        errorCode === 'otp_expired'
+          ? 'Your verification link has expired or was already used. Enter your email below and click "Resend Verification Email".'
+          : errorDesc.replace(/\+/g, ' ');
+      setError(friendly);
+      setShowResend(true);
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    } else if (hasToken || authType === 'signup') {
+      setInfoMsg('Email verified successfully! Signing you in...');
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && infoMsg) {
+      const timer = setTimeout(() => navigate(redirect), 900);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, infoMsg, navigate, redirect]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInfoMsg('');
     setLoading(true);
     try {
       await login(email, password);
       navigate(redirect);
     } catch (err) {
-      setError(err.message || 'Invalid credentials');
+      const msg = err.message || 'Invalid credentials';
+      setError(msg);
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        setShowResend(true);
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleQuickLogin = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
+  const handleResend = async () => {
+    setError('');
+    setInfoMsg('');
+    setResending(true);
+    try {
+      const res = await resendVerificationEmail(email.trim());
+      setInfoMsg(res.message);
+      setShowResend(false);
+    } catch (err) {
+      setError(err.message || 'Failed to resend verification email');
+    } finally {
+      setResending(false);
+    }
   };
 
   return (
@@ -46,10 +96,30 @@ export default function Login() {
           </p>
         </div>
 
+        {infoMsg && (
+          <div className="flex items-start gap-2 p-3 bg-emerald-50 text-emerald-700 text-xs rounded-xl border border-emerald-200">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-rose-50 text-rose-700 text-xs rounded-xl border border-rose-200">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
-            <span>{error}</span>
+          <div className="space-y-2 p-3 bg-rose-50 text-rose-700 text-xs rounded-xl border border-rose-200">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+            {showResend && (
+              <button
+                type="button"
+                disabled={resending}
+                onClick={handleResend}
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
+                <span>{resending ? 'Sending...' : 'Resend Verification Email'}</span>
+              </button>
+            )}
           </div>
         )}
 

@@ -54,10 +54,16 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS public.authorized_admins (
+  email TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS public.festivals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   slug TEXT NOT NULL UNIQUE,
+  district TEXT NOT NULL DEFAULT 'Hassan',
   description TEXT NOT NULL,
   start_date TIMESTAMPTZ NOT NULL,
   end_date TIMESTAMPTZ NOT NULL,
@@ -74,10 +80,13 @@ CREATE TABLE IF NOT EXISTS public.festivals (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.festivals ADD COLUMN IF NOT EXISTS district TEXT NOT NULL DEFAULT 'Hassan';
+
 CREATE TABLE IF NOT EXISTS public.events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   slug TEXT NOT NULL UNIQUE,
+  district TEXT NOT NULL DEFAULT 'Hassan',
   description TEXT NOT NULL,
   category_id UUID NOT NULL REFERENCES public.categories(id) ON DELETE RESTRICT,
   ward_id UUID NOT NULL REFERENCES public.wards(id) ON DELETE RESTRICT,
@@ -108,7 +117,7 @@ CREATE TABLE IF NOT EXISTS public.events (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS public.rsvps (
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS district TEXT NOT NULL DEFAULT 'Hassan'; (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   event_id UUID NOT NULL REFERENCES public.events(id) ON DELETE CASCADE,
@@ -131,6 +140,8 @@ CREATE TABLE IF NOT EXISTS public.saved_events (
 -- ============================================================================
 
 CREATE INDEX IF NOT EXISTS events_status_date_idx ON public.events (status, date);
+CREATE INDEX IF NOT EXISTS events_district_idx ON public.events (district);
+CREATE INDEX IF NOT EXISTS festivals_district_idx ON public.festivals (district, start_date);
 CREATE INDEX IF NOT EXISTS events_category_id_idx ON public.events (category_id);
 CREATE INDEX IF NOT EXISTS events_ward_id_idx ON public.events (ward_id);
 CREATE INDEX IF NOT EXISTS events_organizer_id_idx ON public.events (organizer_id);
@@ -223,7 +234,12 @@ DECLARE
   safe_role TEXT;
 BEGIN
   requested_role := COALESCE(NEW.raw_user_meta_data ->> 'role', 'user');
-  IF requested_role = 'organizer' THEN
+  IF EXISTS (
+    SELECT 1 FROM public.authorized_admins a
+    WHERE lower(a.email) = lower(NEW.email)
+  ) THEN
+    safe_role := 'admin';
+  ELSIF requested_role = 'organizer' THEN
     safe_role := 'organizer';
   ELSE
     safe_role := 'user';
@@ -396,6 +412,7 @@ CREATE TRIGGER trg_recalculate_event_counters
 -- 5. ROW LEVEL SECURITY (RLS) & GRANTS
 -- ============================================================================
 
+ALTER TABLE public.authorized_admins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.wards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
@@ -403,6 +420,15 @@ ALTER TABLE public.festivals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.rsvps ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.saved_events ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.authorized_admins FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON public.authorized_admins TO authenticated;
+
+DROP POLICY IF EXISTS authorized_admins_policy ON public.authorized_admins;
+CREATE POLICY authorized_admins_policy ON public.authorized_admins
+  FOR ALL TO authenticated
+  USING ((SELECT private.is_admin()))
+  WITH CHECK ((SELECT private.is_admin()));
 
 -- Table Grants for PostgREST Data API
 REVOKE ALL ON public.profiles FROM anon;

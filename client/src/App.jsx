@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import EventsListing from './pages/EventsListing';
 import EventDetail from './pages/EventDetail';
 import FestivalDetail from './pages/FestivalDetail';
+import FestivalsListing from './pages/FestivalsListing';
 import CalendarView from './pages/CalendarView';
 import SavedEvents from './pages/SavedEvents';
 import Login from './pages/Login';
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/events" element={<EventsListing />} />
           <Route path="/events/:slugOrId" element={<EventDetail />} />
+          <Route path="/festivals" element={<FestivalsListing />} />
           <Route path="/festivals/:slugOrId" element={<FestivalDetail />} />
           <Route path="/calendar" element={<CalendarView />} />
           <Route path="/saved" element={<SavedEvents />} />

@@ -72,6 +72,7 @@ export const mapEvent = (e) => {
     id: e.id,
     title: e.title,
     slug: e.slug,
+    district: e.district || 'Hassan',
     description: e.description,
     category: mapCategory(e.category),
     ward: mapWard(e.ward),
@@ -115,6 +116,7 @@ export const mapFestival = (f, relatedEvents = []) =>
         id: f.id,
         name: f.name,
         slug: f.slug,
+        district: f.district || 'Hassan',
         description: f.description,
         startDate: f.start_date,
         endDate: f.end_date,
@@ -405,14 +407,40 @@ export async function deleteEvent(id) {
 
 // ---------- Festivals ----------
 
-export async function getFestivals() {
-  const { data, error } = await supabase
-    .from('festivals')
-    .select('*')
-    .order('is_featured', { ascending: false })
-    .order('start_date', { ascending: true });
+export async function getFestivals({ district, search, sort = 'featured' } = {}) {
+  let query = supabase.from('festivals').select('*');
+
+  if (district && district !== 'all') {
+    query = query.eq('district', district);
+  }
+
+  if (search && search.trim()) {
+    const clean = escapeLikePattern(search);
+    if (clean) {
+      query = query.or(`name.ilike.%${clean}%,description.ilike.%${clean}%,location.ilike.%${clean}%,district.ilike.%${clean}%`);
+    }
+  }
+
+  if (sort === 'district') {
+    query = query.order('district', { ascending: true }).order('start_date', { ascending: true });
+  } else if (sort === 'date') {
+    query = query.order('start_date', { ascending: true });
+  } else {
+    query = query.order('is_featured', { ascending: false }).order('start_date', { ascending: true });
+  }
+
+  const { data, error } = await query;
   if (error) throw error;
-  return (data || []).map((f) => mapFestival(f));
+
+  let list = (data || []).map((f) => mapFestival(f));
+  if (sort === 'duration') {
+    list = [...list].sort((a, b) => {
+      const durA = new Date(a.endDate) - new Date(a.startDate);
+      const durB = new Date(b.endDate) - new Date(b.startDate);
+      return durB - durA;
+    });
+  }
+  return list;
 }
 
 export async function getFestival(slugOrId) {
@@ -568,4 +596,109 @@ export async function updateEventStatus(id, status, rejectReason = '') {
 
   if (error) throw error;
   return mapEvent(data);
+}
+
+export async function getAllAdminEvents({ status = '', search = '' } = {}) {
+  let query = supabase
+    .from('events')
+    .select(EVENT_SELECT)
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (status) {
+    query = query.eq('status', status);
+  }
+  if (search && search.trim()) {
+    const clean = escapeLikePattern(search);
+    if (clean) {
+      query = query.or(`title.ilike.%${clean}%,venue.ilike.%${clean}%,organizer_name.ilike.%${clean}%`);
+    }
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data || []).map(mapEvent);
+}
+
+export async function toggleEventFeatured(id, isFeatured) {
+  const { data, error } = await supabase
+    .from('events')
+    .update({ is_featured: Boolean(isFeatured) })
+    .eq('id', id)
+    .select(EVENT_SELECT)
+    .single();
+
+  if (error) throw error;
+  return mapEvent(data);
+}
+
+export async function adminDeleteEvent(id) {
+  const { error } = await supabase.from('events').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function createFestival(payload) {
+  const parsedStart = parseValidDate(payload.startDate);
+  const parsedEnd = parseValidDate(payload.endDate || payload.startDate);
+  if (!parsedStart || !parsedEnd) {
+    throw new Error('Please enter valid start and end dates');
+  }
+
+  const slug = `${slugifyText(payload.name)}-${Date.now().toString(36)}`;
+  const row = {
+    name: payload.name,
+    slug,
+    district: payload.district || 'Hassan',
+    description: payload.description,
+    start_date: parsedStart.toISOString(),
+    end_date: parsedEnd.toISOString(),
+    hero_image: payload.heroImage || 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80',
+    location: payload.location,
+    history: payload.history || '',
+    significance: payload.significance || '',
+    facilities: Array.isArray(payload.facilities) ? payload.facilities.filter(Boolean) : [],
+    schedule: Array.isArray(payload.schedule) ? payload.schedule : [],
+    is_featured: Boolean(payload.isFeatured),
+  };
+
+  const { data, error } = await supabase.from('festivals').insert(row).select('*').single();
+  if (error) throw error;
+  return mapFestival(data);
+}
+
+export async function deleteFestival(id) {
+  const { error } = await supabase.from('festivals').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function getAdminUsers() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data || []).map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone,
+    role: u.role,
+    createdAt: u.created_at,
+  }));
+}
+
+export async function updateUserRole(userId, role) {
+  if (!['user', 'organizer', 'admin'].includes(role)) {
+    throw new Error('Invalid role');
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ role })
+    .eq('id', userId)
+    .select('*')
+    .single();
+
+  if (error) throw error;
+  return data;
 }
