@@ -117,7 +117,9 @@ CREATE TABLE IF NOT EXISTS public.events (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-ALTER TABLE public.events ADD COLUMN IF NOT EXISTS district TEXT NOT NULL DEFAULT 'Hassan'; (
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS district TEXT NOT NULL DEFAULT 'Hassan';
+
+CREATE TABLE IF NOT EXISTS public.rsvps (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   event_id UUID NOT NULL REFERENCES public.events(id) ON DELETE CASCADE,
@@ -584,3 +586,22 @@ DROP POLICY IF EXISTS saved_events_delete_own ON public.saved_events;
 CREATE POLICY saved_events_delete_own ON public.saved_events
   FOR DELETE TO authenticated
   USING (user_id = (SELECT auth.uid()));
+
+-- ============================================================================
+-- 6. AUTHORIZED ADMIN EMAILS (NO PASSWORDS STORED IN SQL)
+-- ============================================================================
+
+INSERT INTO public.authorized_admins (email) VALUES
+  ('gowdaroshan49@gmail.com'),
+  ('harshith1349@gmail.com')
+ON CONFLICT (email) DO NOTHING;
+
+INSERT INTO public.profiles (id, name, email, role)
+SELECT
+  u.id,
+  COALESCE(NULLIF(trim(u.raw_user_meta_data ->> 'name'), ''), split_part(u.email, '@', 1)),
+  u.email,
+  'admin'
+FROM auth.users u
+WHERE lower(u.email) IN ('gowdaroshan49@gmail.com', 'harshith1349@gmail.com')
+ON CONFLICT (id) DO UPDATE SET role = 'admin';
