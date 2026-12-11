@@ -9,6 +9,10 @@ const connectDB = async () => {
   let mongoUri = process.env.MONGO_URI;
 
   if (!mongoUri || mongoUri.includes('<username>')) {
+    if (process.env.VERCEL) {
+      console.warn('⚠️ MONGO_URI is not configured on Vercel; skipping in-memory MongoDB.');
+      return null;
+    }
     try {
       console.log('⚡ No Atlas MONGO_URI configured, spinning up in-memory MongoDB for local development...');
       const { MongoMemoryServer } = require('mongodb-memory-server');

@@ -1,5 +1,7 @@
 {
-  "buildCommand": "npm --prefix client ci && npm --prefix client run build",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix client ci",
+  "buildCommand": "npm --prefix client run build",
   "outputDirectory": "client/dist",
   "rewrites": [
     {
