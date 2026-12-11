@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60" fill="none">
+  <g transform="translate(10, 8)">
+    <!-- Festive Deepam / Utsava Kalasha motif -->
+    <path d="M22 4C22 4 12 16 12 24C12 30.075 16.925 35 23 35C29.075 35 34 30.075 34 24C34 16 24 4 24 4C23.5 3.3 22.5 3.3 22 4Z" fill="#a23a00"/>
+    <path d="M23 10C23 10 17 18 17 23C17 26.314 19.686 29 23 29C26.314 29 29 26.314 29 23C29 18 23 10 23 10Z" fill="#FBBF24"/>
+    <path d="M6 35C6 33.5 8 32 10 32H36C38 32 40 33.5 40 35C40 39 34 42 23 42C12 42 6 39 6 35Z" fill="#a13c46"/>
+    <circle cx="23" cy="22" r="3" fill="#FFFBF5"/>
+    <!-- Subtle Teal sparkles -->
+    <path d="M38 12L40 7L42 12L47 14L42 16L40 21L38 16L33 14L38 12Z" fill="#006860" opacity="0.9"/>
+  </g>
+  <!-- Text Brandmark -->
+  <text x="64" y="32" font-family="'Epilogue', 'Poppins', sans-serif" font-size="22" font-weight="800" fill="#a13c46" letter-spacing="-0.5">ಊರು <tspan fill="#a23a00">Utsava</tspan></text>
+  <text x="65" y="46" font-family="'Inter', sans-serif" font-size="10" font-weight="600" fill="#006860" letter-spacing="1.2">HASSAN WARD PULSE</text>
+</svg>
