@@ -352,11 +352,66 @@ export async function getEvent(slugOrId) {
   return mapEvent(data);
 }
 
+/**
+ * Parse geographic coordinates from a "lat, lng" string, Google Maps URL, or { latitude, longitude }.
+ * Returns `{ latitude, longitude }` or `null` when invalid or out of range.
+ */
+export function parseCoordinates(input) {
+  let lat;
+  let lng;
+
+  if (input && typeof input === 'object') {
+    if (input.latitude === '' || input.latitude === null || input.latitude === undefined) return null;
+    if (input.longitude === '' || input.longitude === null || input.longitude === undefined) return null;
+    lat = Number(input.latitude);
+    lng = Number(input.longitude);
+  } else if (typeof input === 'string') {
+    const trimmed = input.trim();
+    if (!trimmed) return null;
+    const directMatch = trimmed.match(/^([-+]?\d+(?:\.\d+)?)\s*[,\s]\s*([-+]?\d+(?:\.\d+)?)$/);
+    const mapsAtMatch = trimmed.match(/@([-+]?\d+(?:\.\d+)?),([-+]?\d+(?:\.\d+)?)/);
+    const match = directMatch || mapsAtMatch;
+    if (!match) return null;
+    lat = Number(match[1]);
+    lng = Number(match[2]);
+  } else {
+    return null;
+  }
+
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return { latitude: lat, longitude: lng };
+}
+
 export async function createEvent(payload, user) {
   if (!user?.id) throw new Error('Please sign in to publish an event');
 
   const parsedDate = parseValidDate(payload.date);
   if (!parsedDate) throw new Error('Please enter a valid event date');
+
+  const posterUrl = (payload.poster || '').trim();
+  let isValidPoster = false;
+  try {
+    const u = new URL(posterUrl);
+    isValidPoster = u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    isValidPoster = false;
+  }
+  if (!isValidPoster) {
+    throw new Error('Please enter a valid Poster Image URL (starting with http:// or https://)');
+  }
+
+  const venueName = (payload.venue || '').trim();
+  if (!venueName) {
+    throw new Error('Please enter a Location Name');
+  }
+
+  const coords =
+    parseCoordinates(payload.coordinates) ||
+    parseCoordinates({ latitude: payload.latitude, longitude: payload.longitude });
+  if (!coords) {
+    throw new Error('Please enter valid exact location coordinates (e.g. 13.0211, 76.0945)');
+  }
 
   const parsedEndDate = payload.endDate ? parseValidDate(payload.endDate) : null;
   const slug = `${slugifyText(payload.title)}-${Date.now().toString(36)}`;
@@ -379,9 +434,11 @@ export async function createEvent(payload, user) {
     end_date: parsedEndDate ? parsedEndDate.toISOString() : null,
     time: payload.time,
     end_time: payload.endTime || '',
-    venue: payload.venue,
-    address: payload.address || '',
-    poster: payload.poster || '',
+    venue: venueName,
+    address: (payload.address || '').trim(),
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    poster: posterUrl,
     ticket_type: isPaid ? 'paid' : 'free',
     ticket_price: isPaid ? Math.max(0, Number(payload.ticketPrice || 0)) : 0,
     tags: Array.isArray(payload.tags) ? payload.tags.filter(Boolean) : [],

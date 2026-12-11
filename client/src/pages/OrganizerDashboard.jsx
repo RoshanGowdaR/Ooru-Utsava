@@ -6,6 +6,7 @@ import {
   getWards,
   createEvent,
   deleteEvent,
+  parseCoordinates,
 } from '../services/supabaseApi';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -40,6 +41,7 @@ export default function OrganizerDashboard() {
     time: '10:00 AM',
     endTime: '4:00 PM',
     venue: '',
+    coordinates: '',
     address: '',
     poster: '',
     ticketType: 'free',
@@ -87,10 +89,28 @@ export default function OrganizerDashboard() {
     setFormSubmitting(true);
 
     try {
+      const parsedCoords = parseCoordinates(formData.coordinates);
+      if (!parsedCoords) {
+        setFormError('Please enter exact Location Coordinates as "latitude, longitude" (e.g. 13.0211, 76.0945).');
+        setFormSubmitting(false);
+        return;
+      }
+
+      const posterUrl = formData.poster.trim();
+      if (!posterUrl) {
+        setFormError('Please enter a Poster Image URL.');
+        setFormSubmitting(false);
+        return;
+      }
+
       const payload = {
         ...formData,
+        venue: formData.venue.trim(),
+        address: formData.address.trim(),
+        latitude: parsedCoords.latitude,
+        longitude: parsedCoords.longitude,
         tags: formData.tags ? formData.tags.split(',').map((t) => t.trim()) : [],
-        poster: formData.poster || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg',
+        poster: posterUrl,
       };
 
       const created = await createEvent(payload, user);
@@ -112,6 +132,7 @@ export default function OrganizerDashboard() {
           time: '10:00 AM',
           endTime: '4:00 PM',
           venue: '',
+          coordinates: '',
           address: '',
           poster: '',
           ticketType: 'free',
@@ -406,27 +427,71 @@ export default function OrganizerDashboard() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-on-surface mb-1">Venue Name *</label>
+                  <label className="block font-bold text-on-surface mb-1">Location Name *</label>
                   <input
                     type="text"
                     required
                     value={formData.venue}
                     onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-                    placeholder="e.g. Hasanamba Kala Bhavana"
+                    placeholder="e.g. MCE Hassan"
                     className="w-full p-2.5 border border-outline-variant/60 rounded-xl focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-on-surface mb-1">Address *</label>
+                  <label className="block font-bold text-on-surface mb-1">Location Exact Coordinates (Lat, Lng) *</label>
                   <input
                     type="text"
                     required
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="e.g. B.M. Road, Ward 08, Hassan"
+                    value={formData.coordinates}
+                    onChange={(e) => setFormData({ ...formData, coordinates: e.target.value })}
+                    placeholder="e.g. 13.0211, 76.0945"
                     className="w-full p-2.5 border border-outline-variant/60 rounded-xl focus:outline-none focus:border-primary"
                   />
+                  {(() => {
+                    const parsed = parseCoordinates(formData.coordinates);
+                    if (!formData.coordinates.trim()) {
+                      return (
+                        <p className="text-[11px] text-on-surface-variant mt-1">
+                          Right-click the spot on Google Maps, click the coordinates to copy, and paste here.
+                        </p>
+                      );
+                    }
+                    if (!parsed) {
+                      return (
+                        <p className="text-[11px] text-error mt-1">
+                          Invalid format. Enter decimal Latitude, Longitude (e.g. 13.0211, 76.0945).
+                        </p>
+                      );
+                    }
+                    return (
+                      <div className="flex items-center justify-between text-[11px] mt-1">
+                        <span className="text-emerald-700 font-medium">
+                          Pin: {parsed.latitude.toFixed(5)}, {parsed.longitude.toFixed(5)}
+                        </span>
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${parsed.latitude},${parsed.longitude}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary font-bold hover:underline inline-flex items-center gap-0.5"
+                        >
+                          Verify on Google Maps <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    );
+                  })()}
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-on-surface mb-1">Full Address / Landmark *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.address}
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  placeholder="e.g. Salagame Road, Ward 08, Hassan"
+                  className="w-full p-2.5 border border-outline-variant/60 rounded-xl focus:outline-none focus:border-primary"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -463,14 +528,18 @@ export default function OrganizerDashboard() {
               </div>
 
               <div>
-                <label className="block font-bold text-on-surface mb-1">Poster Image URL (Optional)</label>
+                <label className="block font-bold text-on-surface mb-1">Poster Image URL *</label>
                 <input
                   type="url"
+                  required
                   value={formData.poster}
                   onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
-                  placeholder="https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/..."
+                  placeholder="https://example.com/event-poster.jpg"
                   className="w-full p-2.5 border border-outline-variant/60 rounded-xl focus:outline-none focus:border-primary"
                 />
+                <p className="text-[11px] text-on-surface-variant mt-1">
+                  Enter a direct public image URL (http:// or https://) for the event banner.
+                </p>
               </div>
 
               <div>

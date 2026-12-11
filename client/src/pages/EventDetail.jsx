@@ -347,6 +347,7 @@ export default function EventDetail() {
 
             <div className="h-72 rounded-xl overflow-hidden border border-outline-variant/30">
               <MapContainer
+                key={`${mapCenter[0]}-${mapCenter[1]}`}
                 center={mapCenter}
                 zoom={14}
                 scrollWheelZoom={false}
