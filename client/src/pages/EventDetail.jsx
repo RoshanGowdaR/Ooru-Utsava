@@ -174,7 +174,7 @@ export default function EventDetail() {
       {/* Hero Poster Banner */}
       <div className="relative rounded-3xl overflow-hidden aspect-[21/9] sm:aspect-[21/8] bg-surface-low shadow-elevated border border-outline-variant/30">
         <img
-          src={event.poster || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&auto=format&fit=crop&q=80'}
+          src={event.poster || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg'}
           alt={event.title}
           className="w-full h-full object-cover"
         />
@@ -403,7 +403,7 @@ export default function EventDetail() {
 
             <div className="flex items-center gap-3">
               <img
-                src={event.organizer?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80'}
+                src={event.organizer?.avatar || '/images/01-avatar.png'}
                 alt={event.organizer?.name}
                 className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
               />

@@ -90,7 +90,7 @@ export default function OrganizerDashboard() {
       const payload = {
         ...formData,
         tags: formData.tags ? formData.tags.split(',').map((t) => t.trim()) : [],
-        poster: formData.poster || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80',
+        poster: formData.poster || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg',
       };
 
       const created = await createEvent(payload, user);
@@ -227,7 +227,7 @@ export default function OrganizerDashboard() {
               >
                 <div className="flex items-start gap-4">
                   <img
-                    src={evt.poster || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&auto=format&fit=crop&q=80'}
+                    src={evt.poster || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg'}
                     alt={evt.title}
                     className="w-16 h-16 rounded-xl object-cover border border-outline-variant/40 flex-shrink-0"
                   />
@@ -468,7 +468,7 @@ export default function OrganizerDashboard() {
                   type="url"
                   value={formData.poster}
                   onChange={(e) => setFormData({ ...formData, poster: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/..."
                   className="w-full p-2.5 border border-outline-variant/60 rounded-xl focus:outline-none focus:border-primary"
                 />
               </div>

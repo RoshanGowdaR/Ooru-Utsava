@@ -90,7 +90,7 @@ export default function Home() {
     description: 'The monumental annual opening of Goddess Hasanamba sanctum. Over 15 lakh devotees across South India gather for darshan, Rathotsava, and 10 days of non-stop Malnad festivities.',
     startDate: '2026-10-24',
     endDate: '2026-11-04',
-    heroImage: 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80',
+    heroImage: 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hasanamba.jpg',
     facilities: ['Special Darshan Queue', '24h Annadana Prasadam', 'KSRTC Feeder Buses'],
   } : null);
 

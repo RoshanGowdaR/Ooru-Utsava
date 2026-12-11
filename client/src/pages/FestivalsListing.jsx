@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 const FALLBACK_FESTIVAL_IMAGE =
-  'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80';
+  'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hasanamba.jpg';
 
 export default function FestivalsListing() {
   const [searchParams, setSearchParams] = useSearchParams();

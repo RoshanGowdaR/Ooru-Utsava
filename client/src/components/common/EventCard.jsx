@@ -32,7 +32,7 @@ export default function EventCard({ event, onSaveToggle }) {
       {/* Poster Image & Badges */}
       <div className="relative aspect-[16/10] overflow-hidden bg-surface-low">
         <img
-          src={event.poster || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80'}
+          src={event.poster || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg'}
           alt={event.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
@@ -115,7 +115,7 @@ export default function EventCard({ event, onSaveToggle }) {
         <div className="pt-3 border-t border-surface-low flex items-center justify-between text-xs mt-auto">
           <div className="flex items-center gap-2 truncate">
             <img
-              src={event.organizer?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=60&auto=format&fit=crop&q=80'}
+              src={event.organizer?.avatar || '/images/01-avatar.png'}
               alt={event.organizer?.name || 'Organizer'}
               className="w-5 h-5 rounded-full object-cover border border-outline-variant/40"
             />

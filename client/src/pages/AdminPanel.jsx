@@ -580,7 +580,7 @@ export default function AdminPanel() {
                   type="url"
                   value={festivalForm.heroImage}
                   onChange={(e) => setFestivalForm({ ...festivalForm, heroImage: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/..."
                   className="w-full p-2.5 border border-outline-variant/60 rounded-xl"
                 />
               </div>

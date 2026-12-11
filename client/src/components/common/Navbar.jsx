@@ -158,7 +158,7 @@ export default function Navbar() {
                     className="flex items-center gap-2 p-1.5 rounded-full hover:bg-surface-low border border-outline-variant/60 transition"
                   >
                     <img
-                      src={user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
+                      src={user?.avatar || '/images/01-avatar.png'}
                       alt={user?.name}
                       className="w-8 h-8 rounded-full object-cover border border-primary/20"
                     />

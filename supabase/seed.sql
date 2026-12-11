@@ -3,7 +3,8 @@
 -- Includes:
 --   - 8 Hassan CMC Wards & 7 Categories
 --   - 9 Hassan Community Events (dated relative to CURRENT_DATE)
---   - 33 Festivals covering ALL 31 Districts of Karnataka through Dec 2027
+--   - 35 Festivals covering ALL 31 Districts of Karnataka through Dec 2027
+--   - 100% visually verified Karnataka landmark & festival images in Supabase Storage
 -- Safe to re-run (idempotent via ON CONFLICT)
 -- ============================================================================
 
@@ -59,14 +60,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'cultural-arts'),
     (SELECT id FROM ward WHERE number = 11),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '2 days' + TIME '19:30:00'),
     (CURRENT_DATE + INTERVAL '3 days' + TIME '04:30:00'),
     '7:30 PM', '4:30 AM',
     'Shankar Mutt Cultural Grounds', 'Shankar Mutt Road, Ward 11, Hassan',
     76.0984, 13.0055,
-    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg',
     'free', 0, 1500, 342, 'approved',
     ARRAY['Yakshagana', 'Karnataka Culture', 'Folk Art', 'Free Entry'],
     true
@@ -79,14 +80,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'village-santhe-markets'),
     (SELECT id FROM ward WHERE number = 15),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '1 day' + TIME '06:30:00'),
     (CURRENT_DATE + INTERVAL '1 day' + TIME '13:30:00'),
     '6:30 AM', '1:30 PM',
     'APMC Farmers Market Yard', 'Bangalore Road, Near Ring Road, Ward 15, Hassan',
     76.0892, 12.9984,
-    'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/market.jpg',
     'free', 0, 4000, 189, 'approved',
     ARRAY['Santhe', 'Organic Farmers', 'Clay Pots', 'Local Produce'],
     true
@@ -99,14 +100,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'religious-jatre'),
     (SELECT id FROM ward WHERE number = 2),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '4 days' + TIME '09:00:00'),
     (CURRENT_DATE + INTERVAL '4 days' + TIME '16:00:00'),
     '9:00 AM', '4:00 PM',
     'Hasanamba Temple Car Street (Ratha Beedi)', 'Fort Area, Ward 02, Hassan',
     76.0968, 13.0072,
-    'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/rathotsava.jpg',
     'free', 0, 25000, 820, 'approved',
     ARRAY['Rathotsava', 'Jatre', 'Chariot', 'Devotional'],
     true
@@ -119,14 +120,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'health-seva-camps'),
     (SELECT id FROM ward WHERE number = 4),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '3 days' + TIME '08:30:00'),
     (CURRENT_DATE + INTERVAL '3 days' + TIME '15:00:00'),
     '8:30 AM', '3:00 PM',
     'District Rotary Community Center', 'Opp. Kuvempunagar Stadium, Ward 04, Hassan',
     76.1054, 13.0031,
-    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/health-camp.jpg',
     'free', 0, 1200, 154, 'approved',
     ARRAY['Health Camp', 'Eye Camp', 'Free Medicine', 'Rotary'],
     false
@@ -139,14 +140,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'sports-tournaments'),
     (SELECT id FROM ward WHERE number = 4),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '6 days' + TIME '08:00:00'),
     (CURRENT_DATE + INTERVAL '9 days' + TIME '18:00:00'),
     '8:00 AM', '6:00 PM',
     'District Cricket Pavilion & Stadium', 'Stadium Road, Ward 04, Hassan',
     76.1054, 13.0031,
-    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/cricket.jpg',
     'free', 0, 5000, 290, 'approved',
     ARRAY['Cricket', 'Sports', 'Tournament', 'T20'],
     true
@@ -159,14 +160,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'college-youth'),
     (SELECT id FROM ward WHERE number = 14),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '10 days' + TIME '09:00:00'),
     (CURRENT_DATE + INTERVAL '12 days' + TIME '18:00:00'),
     '9:00 AM', '6:00 PM',
     'MCE Silver Jubilee Auditorium', 'Salagame Road, Vidyanagar, Ward 14, Hassan',
     76.0945, 13.0211,
-    'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hackathon.jpg',
     'paid', 200, 800, 412, 'approved',
     ARRAY['Hackathon', 'MCE', 'AI Expo', 'Youth'],
     false
@@ -179,14 +180,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'government-civic'),
     (SELECT id FROM ward WHERE number = 8),
     'District Administration, Hassan', '', '',
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Official Portal Administrator, Hassan District Administration',
     (CURRENT_DATE + INTERVAL '5 days' + TIME '10:00:00'),
     (CURRENT_DATE + INTERVAL '5 days' + TIME '14:00:00'),
     '10:00 AM', '2:00 PM',
     'CMC Town Hall Auditorium', 'B.M. Road, Ward 08, Hassan',
     76.1112, 13.0089,
-    'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/civic.jpg',
     'free', 0, 400, 88, 'approved',
     ARRAY['Civic', 'Townhall', 'CMC', 'Public Notice'],
     false
@@ -199,14 +200,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'cultural-arts'),
     (SELECT id FROM ward WHERE number = 3),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '7 days' + TIME '17:30:00'),
     (CURRENT_DATE + INTERVAL '7 days' + TIME '21:30:00'),
     '5:30 PM', '9:30 PM',
     'Rangoli Halla Open Lakefront Theatre', 'North Lake Park, Ward 03, Hassan',
     76.1022, 13.0125,
-    'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/music.jpg',
     'free', 0, 1200, 215, 'approved',
     ARRAY['Bhavageethe', 'Janapada', 'Kannada Poetry', 'Folk Music'],
     true
@@ -219,14 +220,14 @@ VALUES
     (SELECT id FROM cat WHERE slug = 'sports-tournaments'),
     (SELECT id FROM ward WHERE number = 22),
     'Suresh Gowda', '', '',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+    '/images/01-avatar.png',
     'Hassan Cultural Committee Secretary & Festival Coordinator',
     (CURRENT_DATE + INTERVAL '14 days' + TIME '06:00:00'),
     (CURRENT_DATE + INTERVAL '14 days' + TIME '10:00:00'),
     '6:00 AM', '10:00 AM',
     'Channapatna Lakefront Promenade', 'Channapatna Road, Ward 22, Hassan',
     76.1038, 12.9912,
-    'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/marathon.jpg',
     'paid', 150, 1500, 380, 'approved',
     ARRAY['Marathon', 'Fitness', 'Lake Walk', 'Eco Drive'],
     false
@@ -236,6 +237,7 @@ ON CONFLICT (slug) DO UPDATE SET
   date = EXCLUDED.date,
   end_date = EXCLUDED.end_date,
   poster = EXCLUDED.poster,
+  organizer_avatar = EXCLUDED.organizer_avatar,
   status = EXCLUDED.status,
   is_featured = EXCLUDED.is_featured;
 
@@ -245,7 +247,6 @@ INSERT INTO public.festivals (
   location, history, significance, facilities, schedule, related_event_ids, is_featured
 )
 VALUES
-  -- 1. Hassan (Featured Flagship)
   (
     'Hasanamba Temple Annual Jatre 2027',
     'hasanamba-temple-annual-jatre-2026',
@@ -253,10 +254,10 @@ VALUES
     'The historic annual opening of the sanctum sanctorum of Goddess Hasanamba temple in Hassan city. Opened once a year around Ashwayuja Pournami, drawing over 15 lakh devotees across Karnataka for darshan and cultural celebrations.',
     '2027-10-28T00:00:00Z',
     '2027-11-08T23:59:59Z',
-    'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hasanamba.jpg',
     ARRAY[
-      'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=1200&auto=format&fit=crop&q=80'
+      'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hasanamba.jpg',
+      'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/rathotsava.jpg'
     ],
     'Sri Hasanamba Temple, Old Town, Hassan',
     'Dating back to the 12th century Hoysala era, Hasanamba is the presiding deity after whom Hassan city is named. Legend says an earthen lamp lit at temple closing burns continuously until reopening a year later.',
@@ -293,7 +294,40 @@ VALUES
     ),
     true
   ),
-  -- 2. Hassan (Hoysala Mahotsava)
+  (
+    'Hassan Dasara Mahotsava 2027',
+    'hassan-dasara-mahotsava-2026',
+    'Hassan',
+    'Spectacular 10-day Vijayadashami celebrations with illuminated processions, Hoysala heritage programs, wrestling tournaments, and cultural evenings across Hassan.',
+    '2027-10-02T00:00:00Z',
+    '2027-10-11T23:59:59Z',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hassan-dasara.jpg',
+    '{}',
+    'District Stadium & Kuvempunagar Open Grounds, Hassan',
+    'Rooted in Karnataka heritage, Hassan Dasara celebrates Nada Habba with vibrant Malnad folk arts, doll displays, and city-wide illumination.',
+    'Celebrates Karnataka state festival with local artists, schools, and community associations.',
+    ARRAY['Spectator Seating for 25,000 visitors', 'Malnad Food Court', 'Police Assistance & Helpdesk'],
+    '[]'::jsonb,
+    '{}',
+    false
+  ),
+  (
+    'Deepavali Utsava & Hassan Khadi Mela 2027',
+    'deepavali-utsava-hassan-khadi-mela',
+    'Hassan',
+    'Festival of lights accompanied by a 14-day state-level Khadi, Handloom, earthen diya, and Rural Artisan exhibition at APMC exhibition yard.',
+    '2027-10-29T00:00:00Z',
+    '2027-11-12T23:59:59Z',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/diwali.jpg',
+    '{}',
+    'APMC Exhibition Complex, Ward 15, Hassan',
+    'Brings together weavers, potters, and artisans across Karnataka during the Deepavali festival of lights.',
+    'Supports handloom livelihoods and traditional Deepavali celebrations.',
+    ARRAY['Artisan Handloom Stalls', 'Children Amusement Zone', 'Parking for 800 vehicles'],
+    '[]'::jsonb,
+    '{}',
+    false
+  ),
   (
     'Hoysala Mahotsava (Belur & Halebidu)',
     'hoysala-mahotsava-belur-halebidu',
@@ -301,25 +335,33 @@ VALUES
     'Classical dance, Carnatic music, and heritage light-and-sound festival held against the 12th-century Hoysala star-shaped stone temples of Chennakeshava in Belur and Hoysaleswara in Halebidu.',
     '2027-03-19T00:00:00Z',
     '2027-03-21T23:59:59Z',
-    'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hoysala.jpg',
     '{}',
     'Chennakeshava Temple Complex, Belur & Halebidu, Hassan',
     'Celebrates the pinnacle of Hoysala temple architecture and Shilabalika sculptural traditions patronized by King Vishnuvardhana.',
-    'Showcases Bharatanatyam, Kuchipudi, and folk arts in open-air UNESCO-nominated heritage courtyards.',
+    'Showcases Bharatanatyam, Kuchipudi, and folk arts in open-air UNESCO World Heritage courtyards.',
     ARRAY['Heritage Guided Tours', 'KSTDC Shuttle Buses from Hassan', 'Craft & Channapatna Toy Stalls'],
-    '[
-      {
-        "day": "Day 1 — Belur Inaugural",
-        "date": "2027-03-19",
-        "events": [
-          {"time": "06:00 PM", "title": "Temple Illumination & Bharatanatyam", "description": "Classical invocation at Chennakeshava courtyard.", "venue": "Belur Temple Courtyard"}
-        ]
-      }
-    ]'::jsonb,
+    '[{"day":"Day 1 — Belur Inaugural","date":"2027-03-19","events":[{"time":"06:00 PM","title":"Temple Illumination & Bharatanatyam","description":"Classical invocation at Chennakeshava courtyard.","venue":"Belur Temple Courtyard"}]}]'::jsonb,
     '{}',
     false
   ),
-  -- 3. Mysuru
+  (
+    'Hassan Winter Crafts, Yakshagana & Heritage Mela 2026',
+    'hassan-winter-crafts-yakshagana-mela-2026',
+    'Hassan',
+    'Year-end December community celebration at Hassan Exhibition Grounds featuring Malnad handicrafts, bamboo art, organic jaggery & coffee stalls, and evening Yakshagana & Bhavageethe performances.',
+    '2026-12-20T00:00:00Z',
+    '2026-12-27T23:59:59Z',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yakshagana.jpg',
+    '{}',
+    'Hassan District Exhibition Grounds, B.M. Road, Hassan',
+    'Brings Hassan rural artisans, women self-help groups, and Malnad cultural troupes together every December.',
+    'Kickstarts the 2026-2027 Karnataka cultural calendar right in Hassan.',
+    ARRAY['100+ Artisan & Food Stalls', 'Evening Open-Air Cultural Stage', 'Free Family Entry'],
+    '[]'::jsonb,
+    '{}',
+    false
+  ),
   (
     'Mysuru Dasara Nada Habba 2027',
     'mysuru-dasara-nada-habba-2027',
@@ -327,33 +369,16 @@ VALUES
     'Karnataka''s grandest 10-day royal state festival featuring the illuminated Amba Vilas Palace, Yuva Dasara, classical music durbar, doll exhibitions, and the world-famous Vijayadashami Jambu Savari elephant procession.',
     '2027-10-01T00:00:00Z',
     '2027-10-10T23:59:59Z',
-    'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/mysuru-dasara.jpg',
     '{}',
     'Mysuru Palace & Bannimantap Torchlight Parade Grounds, Mysuru',
     'Celebrated since the Vijayanagara Empire and revived by the Wadiyar dynasty in 1610 CE in Srirangapatna and Mysuru.',
     'Official State Festival (Nada Habba) celebrating the victory of Goddess Chamundeshwari over Mahishasura.',
     ARRAY['Gold Card Viewing Galleries', 'Palace Illumination (7 PM - 10 PM)', 'Dasara Exhibition Grounds', 'KSRTC Special Tour Coaches'],
-    '[
-      {
-        "day": "Day 1 — Chamundi Hills Inauguration",
-        "date": "2027-10-01",
-        "events": [
-          {"time": "09:30 AM", "title": "Nandi Dhwaja Puja & Inaugural", "description": "Floral offerings to Goddess Chamundeshwari atop Chamundi Betta.", "venue": "Chamundi Hills"}
-        ]
-      },
-      {
-        "day": "Day 10 — Vijayadashami Jambu Savari",
-        "date": "2027-10-10",
-        "events": [
-          {"time": "02:30 PM", "title": "Golden Howdah Elephant Procession", "description": "Royal procession from Mysuru Palace to Bannimantap.", "venue": "Mysuru Palace Grounds"},
-          {"time": "07:30 PM", "title": "Panjina Kavayathu (Torchlight Parade)", "description": "Equestrian stunts and illuminated cultural finale.", "venue": "Bannimantap Grounds"}
-        ]
-      }
-    ]'::jsonb,
+    '[{"day":"Day 1 — Chamundi Hills Inauguration","date":"2027-10-01","events":[{"time":"09:30 AM","title":"Nandi Dhwaja Puja & Inaugural","description":"Floral offerings to Goddess Chamundeshwari atop Chamundi Betta.","venue":"Chamundi Hills"}]},{"day":"Day 10 — Vijayadashami Jambu Savari","date":"2027-10-10","events":[{"time":"02:30 PM","title":"Golden Howdah Elephant Procession","description":"Royal procession from Mysuru Palace to Bannimantap.","venue":"Mysuru Palace Grounds"},{"time":"07:30 PM","title":"Panjina Kavayathu (Torchlight Parade)","description":"Equestrian stunts and illuminated cultural finale.","venue":"Bannimantap Grounds"}]}]'::jsonb,
     '{}',
     true
   ),
-  -- 4. Vijayanagara
   (
     'Hampi Utsav (Vijayanagara Heritage Festival) 2027',
     'hampi-utsav-vijayanagara-2027',
@@ -361,69 +386,50 @@ VALUES
     'Three-day cultural extravaganza amidst the UNESCO World Heritage boulders and temples of Hampi, featuring Janapada Kala Vahini, Stone Chariot illumination, Tungabhadra Aarti, and classical concerts.',
     '2027-01-22T00:00:00Z',
     '2027-01-24T23:59:59Z',
-    'https://images.unsplash.com/photo-1600100397608-f010f423b971?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hampi.jpg',
     '{}',
     'Gayatri Peeta & Vittala Temple Precincts, Hampi, Vijayanagara',
     'Revives the golden era of Emperor Krishnadevaraya and the Vijayanagara Empire''s patronage of music, literature, and architecture.',
     'Unites Karnataka''s folk artists, classical maestros, and heritage lovers across 4 mega stages.',
     ARRAY['Hampi by Night Illumination', 'Free Shuttle from Hosapete', 'Water Sports & Rural Wrestling Arena'],
-    '[
-      {
-        "day": "Day 1 — Shobha Yatre & Grand Opening",
-        "date": "2027-01-22",
-        "events": [
-          {"time": "05:00 PM", "title": "Vijayanagara Folk Procession", "description": "Over 100 folk troupes parade along Hampi Bazaar.", "venue": "Virupaksha Bazaar Street"}
-        ]
-      }
-    ]'::jsonb,
+    '[{"day":"Day 1 — Shobha Yatre & Grand Opening","date":"2027-01-22","events":[{"time":"05:00 PM","title":"Vijayanagara Folk Procession","description":"Over 100 folk troupes parade along Hampi Bazaar.","venue":"Virupaksha Bazaar Street"}]}]'::jsonb,
     '{}',
     true
   ),
-  -- 5. Bengaluru Urban
   (
-    'Bengaluru Karaga Shaktyotsava & Kadalekai Parishe',
+    'Bengaluru Karaga Shaktyotsava 2027',
     'bengaluru-karaga-shaktyotsava-2027',
     'Bengaluru Urban',
     'Bengaluru''s oldest living cultural heritage festival held at Dharmaraya Swamy Temple in Pete, featuring the iconic midnight floral Karaga procession balanced effortlessly without touching by hand.',
     '2027-04-21T00:00:00Z',
     '2027-04-22T23:59:59Z',
-    'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/karaga.jpg',
     '{}',
     'Sri Dharmaraya Swamy Temple, Tigalarapete, Bengaluru',
     'Over 300 years old, rooted in the Tigala community''s devotion to Draupadi as Adi Shakti and the city''s historic pete neighborhoods.',
     'Symbolizes communal harmony — the Karaga procession traditionally halts at Tawakkal Mastan Dargah in Cottonpet.',
     ARRAY['Namma Metro KR Market Access', '24-Hour Police & Medical Aid', 'Heritage Walk Tours'],
-    '[
-      {
-        "day": "Chaitra Pournami Night",
-        "date": "2027-04-21",
-        "events": [
-          {"time": "11:30 PM", "title": "Karaga Floral Crown Procession", "description": "Sacred overnight procession across old Bengaluru temples.", "venue": "Dharmaraya Swamy Temple"}
-        ]
-      }
-    ]'::jsonb,
+    '[]'::jsonb,
     '{}',
     false
   ),
-  -- 6. Bengaluru Rural
   (
-    'Basavanagudi & Nelamangala Kadalekai Parishe 2027',
+    'Devanahalli Fort & Nelamangala Kadalekai Fair 2027',
     'bengaluru-rural-nelamangala-santhe-utsav-2027',
     'Bengaluru Rural',
-    'Annual post-harvest groundnut & rural agricultural fair celebrating first-crop offerings across Nelamangala, Doddaballapur, and Devanahalli fort precincts with folk dances and handloom stalls.',
+    'Annual post-harvest groundnut & rural agricultural fair celebrating first-crop offerings across Devanahalli Fort and Nelamangala precincts with folk dances and handloom stalls.',
     '2027-11-29T00:00:00Z',
     '2027-12-01T23:59:59Z',
-    'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/devanahalli.jpg',
     '{}',
     'Devanahalli Fort & Nelamangala Grounds, Bengaluru Rural',
-    'Celebrates farmers offering their maiden groundnut and ragi harvest while connecting rural artisans with urban visitors.',
+    'Celebrates farmers offering their maiden groundnut and ragi harvest while connecting rural artisans with visitors.',
     'Preserves Karnataka''s agrarian fair traditions, traditional sweets, and folk theatre.',
     ARRAY['Farmers Produce Stalls', 'BMTC Special Buses', 'Drinking Water & First Aid'],
     '[]'::jsonb,
     '{}',
     false
   ),
-  -- 7. Dakshina Kannada
   (
     'Mangaluru Dasara & Pilikula Kambala Utsav 2027',
     'mangaluru-dasara-pilikula-kambala-2027',
@@ -431,7 +437,7 @@ VALUES
     'Coastal Karnataka''s dazzling Kudroli Gokarnanatheshwara Navaratri celebration featuring Pili Vesha (tiger dance) troupes, golden chariot processions, and traditional slush-track Kambala buffalo racing.',
     '2027-10-05T00:00:00Z',
     '2027-10-11T23:59:59Z',
-    'https://images.unsplash.com/photo-1590766940554-634a7ed41450?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/kambala.jpg',
     '{}',
     'Kudroli Sri Gokarnanatheshwara Temple & Pilikula, Mangaluru',
     'Consecrated by Narayana Guru and celebrated as one of coastal India''s most vibrant illuminated temple festivals.',
@@ -441,7 +447,6 @@ VALUES
     '{}',
     false
   ),
-  -- 8. Udupi
   (
     'Udupi Sri Krishna Janmashtami & Vittal Pindi 2027',
     'udupi-krishna-janmashtami-vittal-pindi-2027',
@@ -449,7 +454,7 @@ VALUES
     'Renowned celebration at Udupi Sri Krishna Matha featuring clay Krishna chariot procession along Car Street, Huli Vesha dancers, Muddu Krishna costume contests, and Mosaru Kudike pot-breaking.',
     '2027-08-25T00:00:00Z',
     '2027-08-26T23:59:59Z',
-    'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/udupi.jpg',
     '{}',
     'Sri Krishna Matha & Car Street, Udupi',
     'Rooted in the 13th-century Dvaita tradition established by Sri Madhvacharya and the Ashta Mathas of Udupi.',
@@ -459,7 +464,6 @@ VALUES
     '{}',
     false
   ),
-  -- 9. Uttara Kannada
   (
     'Banavasi Kadambotsava & Gokarna Mahashivaratri 2027',
     'banavasi-kadambotsava-uttara-kannada-2027',
@@ -467,7 +471,7 @@ VALUES
     'State cultural festival at Karnataka''s ancient first capital Banavasi celebrating the Kadamba dynasty, Pampa poetry, Yakshagana, and coastal heritage near Sirsi and Gokarna.',
     '2027-02-13T00:00:00Z',
     '2027-02-15T23:59:59Z',
-    'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/banavasi.jpg',
     '{}',
     'Madhukeshwara Temple Precinct, Banavasi, Uttara Kannada',
     'Honors Mayuravarma''s Kadamba kingdom (345 CE) and Adikavi Pampa, father of Kannada literature.',
@@ -477,7 +481,6 @@ VALUES
     '{}',
     false
   ),
-  -- 10. Kodagu
   (
     'Kodagu Kaveri Sankramana & Puthari Harvest Festival 2027',
     'kodagu-kaveri-sankramana-puthari-2027',
@@ -485,7 +488,7 @@ VALUES
     'Sacred Tula Sankramana pilgrimage at Talakaveri where River Kaveri surges at the Brahmakundike spring, followed by Puthari harvest celebrations featuring traditional Kodava folk dances and music.',
     '2027-10-17T00:00:00Z',
     '2027-10-18T23:59:59Z',
-    'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/kodagu.jpg',
     '{}',
     'Talakaveri & Bhagamandala Triveni Sangama, Kodagu',
     'Revered across Karnataka and South India as the sacred birth moment of Goddess Kaveri every Tula Sankramana.',
@@ -495,7 +498,6 @@ VALUES
     '{}',
     false
   ),
-  -- 11. Chikkamagaluru
   (
     'Chikkamagaluru Malnad Coffee & Heritage Utsava 2027',
     'chikkamagaluru-malnad-coffee-utsava-2027',
@@ -503,9 +505,9 @@ VALUES
     'Celebrate the birthplace of Indian coffee in the Mullayanagiri foothills with estate coffee tastings, Malnad cuisine, Horanadu temple festivities, and folk cultural evenings.',
     '2027-01-16T00:00:00Z',
     '2027-01-18T23:59:59Z',
-    'https://images.unsplash.com/photo-1506461883276-594a12b11cf3?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/chikkamagaluru.jpg',
     '{}',
-    'Subhash Chandra Bose District Playground, Chikkamagaluru',
+    'Mullayanagiri Foothills & District Playground, Chikkamagaluru',
     'Celebrates Baba Budangiri''s centuries-old coffee heritage and the lush Malnad cultural identity.',
     'Supports local coffee planters, tribal honey collectors, and Malnad folk performers.',
     ARRAY['Specialty Coffee Tasting Pavilion', 'Guided Mullayanagiri Eco Tours', 'Handicraft Bazaar'],
@@ -513,17 +515,16 @@ VALUES
     '{}',
     false
   ),
-  -- 12. Shivamogga
   (
     'Keladi Utsava & Sahyadri Cultural Fest 2027',
     'keladi-utsava-sahyadri-shivamogga-2027',
     'Shivamogga',
-    'Tribute to the brave Keladi Nayakas (including Rani Chennamma of Keladi) featuring historic sword-play demos, Dollu Kunitha, Yakshagana, and Sharavati cultural evenings.',
+    'Tribute to the brave Keladi Nayakas and Sahyadri heritage near Jog Falls featuring Dollu Kunitha, Yakshagana, theatre performances, and Malnad cultural evenings.',
     '2027-02-20T00:00:00Z',
     '2027-02-22T23:59:59Z',
-    'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/shivamogga.jpg',
     '{}',
-    'Rameshwara Temple Grounds, Keladi, Sagara, Shivamogga',
+    'Keladi & Jog Falls Heritage Precinct, Sagara, Shivamogga',
     'Honors the 16th-century Keladi-Ikkeri Nayaka dynasty that protected Malnad and coastal Karnataka.',
     'Revives Ninasam theatre traditions and Malnad folk arts.',
     ARRAY['Sagara & Shivamogga Bus Links', 'Keladi Museum Heritage Walk', 'Cultural Stage'],
@@ -531,7 +532,6 @@ VALUES
     '{}',
     false
   ),
-  -- 13. Mandya
   (
     'Melukote Vairamudi Brahmotsava 2027',
     'melukote-vairamudi-brahmotsava-mandya-2027',
@@ -539,7 +539,7 @@ VALUES
     'One of Karnataka''s most sacred nocturnal processions where Lord Cheluvanarayana Swamy is adorned with the legendary diamond-studded Vairamudi crown in the hilltop temple town of Melukote.',
     '2027-03-22T00:00:00Z',
     '2027-03-23T23:59:59Z',
-    'https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/melukote.jpg',
     '{}',
     'Sri Cheluvanarayana Swamy Temple, Melukote, Mandya',
     'Associated with Sri Ramanujacharya and centuries of royal patronage from the Mysuru Wadiyars.',
@@ -549,15 +549,14 @@ VALUES
     '{}',
     false
   ),
-  -- 14. Chamarajanagar
   (
-    'Male Mahadeshwara Betta Deepavali & Shivaratri Jatre 2027',
+    'Male Mahadeshwara Betta Shivaratri & Deepavali Jatre 2027',
     'male-mahadeshwara-betta-jatre-2027',
     'Chamarajanagar',
     'Massive spiritual hill pilgrimage dedicated to Sri Male Mahadeshwara Swamy amidst the Eastern Ghats forests, featuring Kamsale folk dancers, Hulivahana chariot, and sacred Deepotsava.',
     '2027-03-06T00:00:00Z',
     '2027-03-08T23:59:59Z',
-    'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/mm-hills.jpg',
     '{}',
     'Sri Male Mahadeshwara Hills (MM Hills), Chamarajanagar',
     'Honors the 15th-century saint Mahadeshwara and preserves authentic Kamsale and Gorava folk traditions.',
@@ -567,15 +566,14 @@ VALUES
     '{}',
     false
   ),
-  -- 15. Ramanagara
   (
     'Janapada Loka Lokotsava 2027',
     'janapada-loka-lokotsava-ramanagara-2027',
     'Ramanagara',
-    'Karnataka''s signature two-day folk arts festival celebrating rural craftspeople, Puja Kunitha, Goravara Kunitha, Togalu Gombeyata shadow puppetry, and authentic ragi mudde meals.',
+    'Karnataka''s signature two-day folk arts festival celebrating rural craftspeople, Dollu Kunitha, Puja Kunitha, Goravara Kunitha, shadow puppetry, and authentic ragi mudde meals.',
     '2027-02-06T00:00:00Z',
     '2027-02-07T23:59:59Z',
-    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/janapada.jpg',
     '{}',
     'Janapada Loka Heritage Campus, Bengaluru-Mysuru Expressway, Ramanagara',
     'Founded by folklorist H.L. Nage Gowda to safeguard Karnataka''s living rural traditions.',
@@ -585,25 +583,23 @@ VALUES
     '{}',
     false
   ),
-  -- 16. Tumakuru
   (
-    'Siddaganga Matha Mahashivaratri & Agricultural Mela 2027',
+    'Siddaganga & Devarayanadurga Narasimha Jatre 2027',
     'siddaganga-shivaratri-mela-tumakuru-2027',
     'Tumakuru',
-    'Grand annual Shivaratri pilgrimage, cattle & agricultural exhibition, and continuous Anna Dasoha at Sri Siddaganga Matha, alongside Devarayanadurga Lakshmi Narasimha Rathotsava.',
+    'Grand annual Shivaratri pilgrimage, cattle & agricultural exhibition, and continuous Anna Dasoha at Sri Siddaganga Matha, alongside Devarayanadurga Yoga Narasimha Rathotsava.',
     '2027-03-06T00:00:00Z',
     '2027-03-09T23:59:59Z',
-    'https://images.unsplash.com/photo-1532664189809-02133fee698d?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/tumakuru.jpg',
     '{}',
-    'Sri Siddaganga Matha, Kyathasandra, Tumakuru',
-    'Anchored in the Trividha Dasoha (food, shelter, education) legacy of Shivakumara Swamiji.',
+    'Devarayanadurga Hills & Sri Siddaganga Matha, Tumakuru',
+    'Anchored in the Trividha Dasoha (food, shelter, education) legacy of Shivakumara Swamiji and historic hill temples.',
     'Attracts farmers, students, and devotees from across central Karnataka.',
     ARRAY['Continuous Dasoha Dining', 'Agri-Tech Exhibition Stalls', 'Tumakuru Shuttle Buses'],
     '[]'::jsonb,
     '{}',
     false
   ),
-  -- 17. Kolar
   (
     'Kolaramma & Kotilingeshwara Mahashivaratri Utsav 2027',
     'kotilingeshwara-mahashivaratri-kolar-2027',
@@ -611,7 +607,7 @@ VALUES
     'Devotional congregation at Kammasandra''s Kotilingeshwara temple complex housing a million Shiva lingas and a 108-foot main linga, featuring all-night Rudrabhisheka and Bhajan recitals.',
     '2027-03-06T00:00:00Z',
     '2027-03-07T23:59:59Z',
-    'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/kolar.jpg',
     '{}',
     'Kotilingeshwara Temple, Kammasandra, KGF, Kolar',
     'Built around the 108-foot Shiva Linga and ancient Kolaramma Ganga-era stone temple traditions.',
@@ -621,7 +617,6 @@ VALUES
     '{}',
     false
   ),
-  -- 18. Chikkaballapur
   (
     'Bhoga Nandeeshwara Brahmotsava & Nandi Utsav 2027',
     'bhoga-nandeeshwara-brahmotsava-chikkaballapur-2027',
@@ -629,7 +624,7 @@ VALUES
     'Ten-day heritage temple festival at the 9th-century Bana-Chola-Hoysala Bhoga Nandeeshwara temple at the foothills of Nandi Hills, culminating in the majestic Rathotsava chariot procession.',
     '2027-03-05T00:00:00Z',
     '2027-03-14T23:59:59Z',
-    'https://images.unsplash.com/photo-1609947017136-9daf32a5eb16?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/chikkaballapur.jpg',
     '{}',
     'Sri Bhoga Nandeeshwara Temple, Nandi Village, Chikkaballapur',
     'One of Karnataka''s oldest continuously worshipped temple complexes spanning Nolamba, Chola, Hoysala, and Vijayanagara dynasties.',
@@ -639,7 +634,6 @@ VALUES
     '{}',
     false
   ),
-  -- 19. Chitradurga
   (
     'Chitradurga Fort Heritage & Murugha Sharan Mela 2027',
     'chitradurga-fort-heritage-utsav-2027',
@@ -647,7 +641,7 @@ VALUES
     'Celebrates the seven-walled Kallina Kote (Stone Fort) of Madakari Nayaka and Onake Obavva with martial arts displays, Mallakhamb, folk theatre, and the annual Sharan Samskruti Utsava.',
     '2027-10-14T00:00:00Z',
     '2027-10-18T23:59:59Z',
-    'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/chitradurga.jpg',
     '{}',
     'Chitradurga Stone Fort & Murugha Matha Grounds, Chitradurga',
     'Honors the legendary valor of Madakari Nayaka and Onake Obavva at Karnataka''s most formidable hill fortress.',
@@ -657,7 +651,6 @@ VALUES
     '{}',
     false
   ),
-  -- 20. Davanagere
   (
     'Harihara Sri Harihareshwara Rathotsava & Benne Habba 2027',
     'harihara-rathotsava-davanagere-2027',
@@ -665,9 +658,9 @@ VALUES
     'Vibrant riverside chariot festival at the Hoysala-built Sri Harihareshwara temple on the banks of the Tungabhadra, paired with central Karnataka''s famous Davanagere culinary & cultural festival.',
     '2027-02-26T00:00:00Z',
     '2027-02-28T23:59:59Z',
-    'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/davanagere.jpg',
     '{}',
-    'Sri Harihareshwara Temple & Davanagere High School Grounds, Davanagere',
+    'Sri Harihareshwara Temple & High School Grounds, Davanagere',
     'Built in 1223 CE under Hoysala King Vira Narasimha II, symbolizing the unity of Shiva and Vishnu.',
     'Combines ancient Tungabhadra river rituals with central Karnataka hospitality.',
     ARRAY['Riverfront Aarti', 'Davanagere Food & Handloom Stalls', 'KSRTC Connectivity'],
@@ -675,7 +668,6 @@ VALUES
     '{}',
     false
   ),
-  -- 21. Ballari
   (
     'Ballari Utsav & Kurugodu Dodda Basaveshwara Jatre 2027',
     'ballari-utsav-kurugodu-jatre-2027',
@@ -683,7 +675,7 @@ VALUES
     'District cultural showcase beneath historic Ballari Fort paired with the famed Kurugodu Dodda Basaveshwara temple car festival, rural sports, and folk music.',
     '2027-03-11T00:00:00Z',
     '2027-03-13T23:59:59Z',
-    'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/ballari.jpg',
     '{}',
     'Ballari Fort Grounds & Kurugodu Temple, Ballari',
     'Celebrates Ballari''s medieval hill-fort heritage and Kalyana-Karnataka folk traditions.',
@@ -693,33 +685,31 @@ VALUES
     '{}',
     false
   ),
-  -- 22. Koppal
   (
-    'Sri Gavisiddheshwara (Gavimath) Jatre 2027',
+    'Koppal Gavimath Jatre & Itagi Mahadeva Utsav 2027',
     'koppal-gavimath-jatre-2027',
     'Koppal',
-    'Often called the "Kumbh Mela of North Karnataka", Koppal''s Gavimath Jatre draws over 10 lakh devotees for the grand Rathotsava, Lake Deepotsava, and monumental Maha Dasoha.',
+    'Often called the "Kumbh Mela of North Karnataka", Koppal''s Gavimath Jatre & Itagi heritage festival draw over 10 lakh devotees for the grand Rathotsava, Lake Deepotsava, and Maha Dasoha.',
     '2027-01-24T00:00:00Z',
     '2027-01-28T23:59:59Z',
-    'https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/koppal.jpg',
     '{}',
-    'Sri Gavisiddheshwara Matha, Koppal',
-    'Centuries-old Lingayat spiritual fair renowned for communal harmony, environmental awareness rallies, and colossal community kitchens.',
+    'Sri Gavisiddheshwara Matha & Itagi Mahadeva Temple, Koppal',
+    'Centuries-old Lingayat spiritual fair and Kalyana Chalukya temple heritage renowned for colossal community kitchens.',
     'One of Karnataka''s largest single-day chariot congregations.',
     ARRAY['Maha Dasoha Free Kitchen', '1 Lakh Lamps Lake Deepotsava', 'Special Trains & Buses'],
     '[]'::jsonb,
     '{}',
     true
   ),
-  -- 23. Gadag
   (
     'Lakkundi Heritage Utsava & Veeranarayana Fest 2027',
     'lakkundi-utsava-gadag-2027',
     'Gadag',
-    'Celebrates the "City of 101 Temples and 101 Stepped Wells" in Lakkundi with classical Hindustani vocals (honoring Bhimsen Joshi & Kumar Gandharva''s region), folk dances, and Kalyana Chalukya sculpture tours.',
+    'Celebrates the "City of 101 Temples and 101 Stepped Wells" in Lakkundi with classical Hindustani vocals, folk dances, and Kalyana Chalukya sculpture tours.',
     '2027-02-27T00:00:00Z',
     '2027-03-01T23:59:59Z',
-    'https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/gadag.jpg',
     '{}',
     'Kashivishveshwara Temple & Brahma Jinalaya, Lakkundi, Gadag',
     'Highlights Kalyana Chalukya stone carving brilliance and Gadag''s deep legacy in Hindustani classical music and printing.',
@@ -729,53 +719,50 @@ VALUES
     '{}',
     false
   ),
-  -- 24. Haveri
   (
     'Mailara Lingeshwara Karanika & Kanaka Utsava 2027',
     'haveri-kanaka-mailara-utsava-2027',
     'Haveri',
-    'Historic prophecy fair (Karanika) near the Tungabhadra river and Kanakadasa cultural festival at Kaginele celebrating saint-poet Kanakadasa''s kirtanas and North Karnataka folklore.',
+    'Historic prophecy fair (Karanika) near the Tungabhadra river and Kanakadasa cultural festival at Kaginele celebrating saint-poet Kanakadasa''s kirtanas and Haveri''s Siddhesvara stone temple heritage.',
     '2027-02-19T00:00:00Z',
     '2027-02-21T23:59:59Z',
-    'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/haveri.jpg',
     '{}',
-    'Kaginele Kanaka Eco Park & Mailara Precinct, Haveri',
-    'Celebrates 16th-century Haridasa philosopher-poet Kanakadasa and ancient Mailara pastoral traditions.',
+    'Siddhesvara Temple & Kaginele Kanaka Park, Haveri',
+    'Celebrates 16th-century Haridasa philosopher-poet Kanakadasa and ancient Chalukya-Hoysala heritage.',
     'Draws folk singers, Gorava devotees, and literary scholars.',
     ARRAY['Kaginele Lake Park Stage', 'Kanaka Kirtana Recitals', 'Pilgrim Amenities'],
     '[]'::jsonb,
     '{}',
     false
   ),
-  -- 25. Dharwad
   (
     'Dharwad Sahitya & Hindustani Sangeetha Utsava 2027',
     'dharwad-sahitya-sangeetha-utsava-2027',
     'Dharwad',
-    'Celebration of Karnataka''s cultural and educational capital — featuring Hindustani vocal jugalbandis, Bendre poetry evenings, book fairs, and authentic Dharwad Peda heritage.',
+    'Celebration of Karnataka''s cultural and educational capital — featuring Hindustani classical sitar & vocal jugalbandis, Bendre poetry evenings, book fairs, and authentic Dharwad Peda heritage.',
     '2027-01-08T00:00:00Z',
     '2027-01-10T23:59:59Z',
-    'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/dharwad.jpg',
     '{}',
     'Karnatak College Grounds & Srijana Rangamandira, Dharwad',
-    'Honors Dharwad''s legendary Hindustani music gharanas (Sawani, Mallikarjun Mansur, Gangubai Hangal) and Jnanpith poet Da. Ra. Bendre.',
+    'Honors Dharwad''s legendary Hindustani music gharanas and Jnanpith poet Da. Ra. Bendre.',
     'A premier winter gathering for literature and classical music across North Karnataka.',
     ARRAY['Book & Poetry Pavilion', 'Evening Hindustani Concerts', 'Hubballi-Dharwad BRTS Access'],
     '[]'::jsonb,
     '{}',
     false
   ),
-  -- 26. Belagavi
   (
-    'Kittur Utsava & Saundatti Yellamma Jatre 2027',
+    'Kittur Utsava & Belagavi Heritage Festival 2027',
     'kittur-utsava-belagavi-2027',
     'Belagavi',
-    'Grand tribute to Rani Chennamma of Kittur''s 1824 uprising against British rule, featuring historical parades, equestrian shows, Veeragase folk dancers, and regional cultural concerts.',
+    'Grand tribute to Rani Chennamma of Kittur''s 1824 uprising against British rule, featuring historical parades, equestrian shows, Veeragase folk dancers, and celebrations across Belagavi.',
     '2027-10-23T00:00:00Z',
     '2027-10-25T23:59:59Z',
-    'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/belagavi.jpg',
     '{}',
-    'Kittur Fort Complex, Belagavi',
+    'Kittur Fort & Suvarna Vidhana Soudha Precinct, Belagavi',
     'Commemorates one of India''s earliest armed freedom struggles led by Rani Chennamma and Sangolli Rayanna.',
     'Inspires youth through historical reenactments, folk arts, and state-wide torch rallies.',
     ARRAY['Kittur Fort Parade Ground', 'Torch Relay Finale', 'Belagavi KSRTC Shuttles'],
@@ -783,7 +770,6 @@ VALUES
     '{}',
     false
   ),
-  -- 27. Bagalkot
   (
     'Chalukya Utsava (Badami, Pattadakal & Aihole) 2027',
     'chalukya-utsava-badami-pattadakal-2027',
@@ -791,9 +777,9 @@ VALUES
     'Three-day heritage festival moving across Badami''s rock-cut caves, Aihole''s cradle of Indian temple architecture, and UNESCO-listed Pattadakal temples with classical dance and folk arts.',
     '2027-02-05T00:00:00Z',
     '2027-02-07T23:59:59Z',
-    'https://images.unsplash.com/photo-1600100397608-f010f423b971?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/bagalkot.jpg',
     '{}',
-    'Pattadakal UNESCO Temple Complex & Badami Caves, Bagalkot',
+    'Badami Cave Temples & Pattadakal UNESCO Complex, Bagalkot',
     'Celebrates Emperor Pulakeshin II and the Early Western Chalukyas (6th–8th century CE).',
     'Showcases Ilkal sarees, Guledgudda khana, and North Karnataka classical arts.',
     ARRAY['Badami-Pattadakal Heritage Buses', 'Agastya Lake Viewpoint', 'Ilkal Handloom Expo'],
@@ -801,15 +787,14 @@ VALUES
     '{}',
     false
   ),
-  -- 28. Vijayapura
   (
     'Sri Siddheshwara Jatre & Gol Gumbaz Heritage Utsav 2027',
     'siddheshwara-jatre-vijayapura-2027',
     'Vijayapura',
-    'Iconic Makara Sankranti spiritual fair at Siddheshwara temple combined with Vijayapura''s historic monument illumination, agricultural expo, and traditional cattle & folk cultural fair.',
+    'Iconic Makara Sankranti spiritual fair at Siddheshwara temple combined with Vijayapura''s Gol Gumbaz monument illumination, agricultural expo, and traditional folk cultural fair.',
     '2027-01-13T00:00:00Z',
     '2027-01-17T23:59:59Z',
-    'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/vijayapura.jpg',
     '{}',
     'Sri Siddheshwara Temple & Gol Gumbaz Lawns, Vijayapura',
     'Celebrates Sankranti harvest traditions alongside Bijapur''s iconic Adil Shahi monuments.',
@@ -819,7 +804,6 @@ VALUES
     '{}',
     false
   ),
-  -- 29. Kalaburagi
   (
     'Sri Sharana Basaveshwara Annual Jatre 2027',
     'sharana-basaveshwara-jatre-kalaburagi-2027',
@@ -827,9 +811,9 @@ VALUES
     'Grand chariot festival and 15-day fair in Kalaburagi honoring 18th-century saint Sharana Basaveshwara, renowned for Dasoha philosophy, Vachana recitals, and Kalyana-Karnataka folk performances.',
     '2027-03-27T00:00:00Z',
     '2027-04-02T23:59:59Z',
-    'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/kalaburagi.jpg',
     '{}',
-    'Sri Sharana Basaveshwara Temple Precinct, Kalaburagi',
+    'Sri Sharana Basaveshwara Temple & Kalaburagi Fort Precinct, Kalaburagi',
     'Celebrates the sacred Silver Dish ritual and centuries of Dasoha humanitarian service in Kalyana Karnataka.',
     'Draws hundreds of thousands of devotees for the grand Rathotsava and cultural fair.',
     ARRAY['Dasoha Prasadam Hall', 'Appa Lake Promenade', 'City Shuttle Buses'],
@@ -837,7 +821,6 @@ VALUES
     '{}',
     false
   ),
-  -- 30. Bidar
   (
     'Bidar Utsav & Guru Nanak Jhira Celebration 2027',
     'bidar-utsav-bahmani-heritage-2027',
@@ -845,7 +828,7 @@ VALUES
     'Cultural festival inside the massive 15th-century Bidar Fort featuring Bidriware silver-inlay artisan showcases, Qawwali & Sufi-Bhakti concerts, and Guru Nanak Jhira Sahib heritage celebrations.',
     '2027-02-12T00:00:00Z',
     '2027-02-14T23:59:59Z',
-    'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/bidar.jpg',
     '{}',
     'Bidar Fort & Rangeen Mahal Lawns, Bidar',
     'Highlights Bidar''s Bahmani & Barid Shahi architecture, Karez ancient water system, and GI-tagged Bidri craft.',
@@ -855,7 +838,6 @@ VALUES
     '{}',
     false
   ),
-  -- 31. Raichur
   (
     'Raichur Ededore Utsav & Mantralaya River Fest 2027',
     'raichur-ededore-utsav-2027',
@@ -863,7 +845,7 @@ VALUES
     'Celebrates the fertile Krishna-Tungabhadra doab ("Ededore") with Raichur Fort heritage showcases, Dasa Sahitya concerts, rural sports, and Tungabhadra riverside festivities.',
     '2027-12-03T00:00:00Z',
     '2027-12-05T23:59:59Z',
-    'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/raichur.jpg',
     '{}',
     'Raichur Fort & Mavinakere Lake Grounds, Raichur',
     'Showcases Kakatiya, Vijayanagara, and Bahmani monuments alongside Raichur''s Ashoka rock edict heritage.',
@@ -873,38 +855,19 @@ VALUES
     '{}',
     false
   ),
-  -- 32. Yadgir
   (
-    'Yadgir Heritage & Shorapur Venugopala Utsav 2027',
+    'Yadgir Heritage & Krishna River Utsav 2027',
     'yadgir-shorapur-heritage-utsav-2027',
     'Yadgir',
-    'Annual Kalyana-Karnataka heritage & temple festival celebrating the Yadgir Hill Fort, Surpur (Shorapur) Nayaka legacy, and Sri Venugopala Swamy Rathotsava.',
+    'Annual Kalyana-Karnataka heritage & riverfront festival celebrating Yadgir''s Basava Sagar (Narayanpur) reservoir, Surpur (Shorapur) Nayaka legacy, and Sri Venugopala Swamy Rathotsava.',
     '2027-12-17T00:00:00Z',
     '2027-12-19T23:59:59Z',
-    'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=1200&auto=format&fit=crop&q=80',
+    'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/yadgir.jpg',
     '{}',
-    'Yadgir Fort Foothills & Shorapur Temple Precinct, Yadgir',
-    'Honors Raja Venkatappa Nayaka of Surpur and the ancient Yadava dynasty fortifications.',
+    'Yadgir Fort, Shorapur & Basava Sagar Precinct, Yadgir',
+    'Honors Raja Venkatappa Nayaka of Surpur and the ancient Krishna river heritage of Yadgir.',
     'Brings year-end cultural celebrations, Dollu folk troupes, and local handloom markets to Yadgir.',
     ARRAY['Heritage Stage', 'Handloom & Pottery Bazaar', 'Parking & First Aid'],
-    '[]'::jsonb,
-    '{}',
-    false
-  ),
-  -- 33. Hassan Winter/Dec 2026 Immediate Highlight
-  (
-    'Hassan Winter Crafts, Yakshagana & Heritage Mela 2026',
-    'hassan-winter-crafts-yakshagana-mela-2026',
-    'Hassan',
-    'Year-end December community celebration at Hassan Exhibition Grounds featuring Malnad handicrafts, bamboo art, organic jaggery & coffee stalls, and evening Yakshagana & Bhavageethe performances.',
-    '2026-12-20T00:00:00Z',
-    '2026-12-27T23:59:59Z',
-    'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&auto=format&fit=crop&q=80',
-    '{}',
-    'Hassan District Exhibition Grounds, B.M. Road, Hassan',
-    'Brings Hassan''s rural artisans, women''s self-help groups, and Malnad cultural troupes together every December.',
-    'Kickstarts the 2026-2027 Karnataka cultural calendar right in Hassan.',
-    ARRAY['100+ Artisan & Food Stalls', 'Evening Open-Air Cultural Stage', 'Free Family Entry'],
     '[]'::jsonb,
     '{}',
     false
@@ -916,6 +879,7 @@ ON CONFLICT (slug) DO UPDATE SET
   start_date = EXCLUDED.start_date,
   end_date = EXCLUDED.end_date,
   hero_image = EXCLUDED.hero_image,
+  gallery = EXCLUDED.gallery,
   location = EXCLUDED.location,
   history = EXCLUDED.history,
   significance = EXCLUDED.significance,

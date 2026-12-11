@@ -68,7 +68,7 @@ export default function FestivalDetail() {
       {/* Hero Banner */}
       <div className="relative aspect-[21/9] bg-black text-white overflow-hidden shadow-elevated">
         <img
-          src={festival.heroImage || 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80'}
+          src={festival.heroImage || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hasanamba.jpg'}
           alt={festival.name}
           className="w-full h-full object-cover opacity-50"
         />

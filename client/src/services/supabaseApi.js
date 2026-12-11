@@ -652,7 +652,7 @@ export async function createFestival(payload) {
     description: payload.description,
     start_date: parsedStart.toISOString(),
     end_date: parsedEnd.toISOString(),
-    hero_image: payload.heroImage || 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?w=1200&auto=format&fit=crop&q=80',
+    hero_image: payload.heroImage || 'https://ssqmsaiycdlyqqucgtqs.supabase.co/storage/v1/object/public/festival-images/hasanamba.jpg',
     location: payload.location,
     history: payload.history || '',
     significance: payload.significance || '',

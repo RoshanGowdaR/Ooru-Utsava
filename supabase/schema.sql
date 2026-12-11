@@ -435,6 +435,7 @@ CREATE POLICY authorized_admins_policy ON public.authorized_admins
 -- Table Grants for PostgREST Data API
 REVOKE ALL ON public.profiles FROM anon;
 REVOKE DELETE ON public.profiles FROM authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT SELECT ON public.wards, public.categories, public.festivals, public.events TO anon;
 GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.events, public.rsvps, public.saved_events TO authenticated;
